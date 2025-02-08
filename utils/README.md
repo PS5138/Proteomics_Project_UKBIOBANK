@@ -1,2 +1,0 @@
-The `utils` folder contains helpful scripts
-- `rcs_cluster_scripts`: scripts from https://github.com/ImperialCollegeLondon/rcs_cluster_scripts, see [README](./rcs_cluster_scripts/README.md) for details
