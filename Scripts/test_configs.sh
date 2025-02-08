@@ -21,7 +21,22 @@ module load anaconda3/personal
 source activate tdsgrp12
 
 # run script
-Rscript scripts/test_configs.R $DATA_DIR $OUTPUT_DIR
+cd scripts
+rscript_filepath="test_configs.R" # specify script to run
+
+if [ ! -f $rscript_filepath ]; then # check if file exists
+    echo "File not found in $PWD - $rscript_filepath"
+else 
+    # create output directory if it does not exist
+    rscript_output_dir="$OUTPUT_DIR/$(dirname $rscript_filepath)"
+    if [ ! -d $rscript_output_dir ]; then 
+        mkdir -p $rscript_output_dir
+    fi
+
+    # run script 
+    Rscript $rscript_filepath $DATA_DIR $rscript_output_dir
+fi
+
 
 # log time taken
 echo "Completion time: $SECONDS"
