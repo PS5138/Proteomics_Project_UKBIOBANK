@@ -14,7 +14,7 @@ if (length(args) == 2) {
 }
 
 setwd(data_dir) # set the directory where your .dat files are located
-output_dir <- file.path(output_dir, "01-Dictionaries") # directory to store dictionaries
+output_dir <- file.path(output_dir, "Dictionaries") # directory to store dictionaries
 dir.create(output_dir)
 
 library(tidyverse)
