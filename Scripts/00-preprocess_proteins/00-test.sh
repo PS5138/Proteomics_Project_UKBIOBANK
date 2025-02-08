@@ -1,17 +1,22 @@
 #PBS -l walltime=0:00:30
 #PBS -l select=1:ncpus=1:mem=5gb
-#PBS -N QC
+#PBS -N TEST_CONFIGS
 
-cd "$(dirname "$0")" # set current directory to script directory
-source ../../config/hpc_paths.sh # load path constants
+# change directory to repo folder
+cd $PBS_O_WORKDIR 
+while [[ $PWD != '/' && ${PWD##*/} != 'translational-data-science-2024-2025-Group12' ]]
+do 
+    cd ..
+done
+
+echo "Running $PBS_JOBNAME from $PWD"
+echo "Current branch: $(git branch --show-current)"
+source config/hpc_paths.sh # load path constants
 
 # activate virtual environment
 module load anaconda3/personal
 source activate tdsgrp12
 
-# print job info
-echo "Running $PBS_JOBNAME from $PBS_O_WORKDIR"
-echo "Current branch: $(git branch --show-current)"
 
 # run script
-Rscript 00-test.R $DATA_DIR $OUTPUT_DIR
+Rscript scripts/00-preprocess_proteins/00-test.R $DATA_DIR $OUTPUT_DIR
