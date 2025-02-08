@@ -1,9 +1,25 @@
 # OLINK: Recoding values below LOD
 
-proteins = readRDS("../Data/Proteins_na_imputed.rds")
+rm(list=ls())
 
-dict_qc = readRDS("../Dictionaries/QC_information_UKB.rds")
-dict_sample = readRDS("../Dictionaries/UKB_sample_information.rds")
+## Set up data and output directories
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) == 2) {
+  data_dir <- args[1]
+  print(paste("Data directory:", data_dir))
+  output_dir <- args[2]
+  print(paste("Output directory:", output_dir))
+} else {
+  stop(paste0("Invalid number of arguments provided (", length(args),
+              ", expected 2). Please specify input and output directories."))
+}
+
+setwd(data_dir)
+
+proteins = readRDS("Proteins_na_imputed.rds")
+
+dict_qc = readRDS(file.path(output_dir, "Dictionaries/QC_information_UKB.rds"))
+dict_sample = readRDS(file.path(output_dir, "Dictionaries/UKB_sample_information.rds"))
 
 ## Recode samples with values below LOD ----
 X = proteins
@@ -29,7 +45,7 @@ X[X < LOD_table] = NA
 ndprop = apply(X, 2, function(x) sum(is.na(x), na.rm = T)/nrow(X))
 prop = sort(ndprop, decreasing = TRUE)
 
-pdf("../Figures/Proportion_low_detection.pdf", width = 7, height = 5)
+pdf(file.path(output_dir, "Figures/Proportion_low_detection.pdf", width = 7, height = 5))
 par(mar=c(1,5,2,1), pty = "m")
 plot(prop, type = "h", ylab="Proportion of non-detects", xlab="", xaxt = "n", lwd=1, ylim = c(0,1),
      col=ifelse(prop>=0.5, yes="tomato", no="black"), cex.lab=1.5)
@@ -43,4 +59,4 @@ dev.off()
 
 proteins_sub = X[,ndprop<0.5]
 
-saveRDS(proteins_sub, "../Data/Proteins_nd_filtered.rds")
+saveRDS(proteins_sub, "Proteins_nd_filtered.rds")
