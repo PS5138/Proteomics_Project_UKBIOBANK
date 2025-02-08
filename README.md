@@ -10,6 +10,7 @@ Project 2 (Endotypes)
 		- [Activating conda environment `tdsgrp12`](#activating-conda-environment-tdsgrp12)
 		- [Installing new packages](#installing-new-packages)
 		- [Updating environment with new configuration](#updating-environment-with-new-configuration)
+	- [Submitting jobs](#submitting-jobs)
 
 
 ## Version control with `git`
@@ -50,14 +51,14 @@ This is a good reference: [Git commands and glossary](https://www.atlassian.com/
 
 
 ## Dependency management with `conda`
-The dependencies for this project are stored in the conda environment configuration file [`tdsgrp12_env.yml`](./tdsgrp12_env.yml). This enables the creation of a consistent set of packages/libraries and avoid conflicts between versions. 
+The dependencies for this project are stored in the conda environment configuration file [`tdsgrp12_env.yml`](./config/tdsgrp12_env.yml). This enables the creation of a consistent set of packages/libraries and avoid conflicts between versions. 
 You can read more about managing conda environments [here](https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#).
 
 ### Setting up a new conda environment
 To create a new conda environment `tdsgrp12` with R v4.4.2, 
 ```
 module load anaconda3/personal 
-conda env create -n tdsgrp12 --file tdsgrp12_env.yml
+conda env create -n tdsgrp12 --file config/tdsgrp12_env.yml
 ```
 
 ### Activating conda environment `tdsgrp12`
@@ -73,7 +74,7 @@ source activate tdsgrp12
 - Avoid installing packages with `install.packages()` or `BiocManager::install()` in R as these packages will not be tracked by conda and can cause conflicts with existing packages in the environment.
 - After installing a new package, remember to update the environment configuration file, `tdsgrp12_env.yml`
 	```
-	conda env export > tdsgrp12_env.yml
+	conda env export > config/tdsgrp12_env.yml
 	```
 
 ### Updating environment with new configuration
@@ -81,3 +82,32 @@ Whenever changes are made to `tdsgrp12_env.yml` (e.g. someone installed a new pa
 ```
 conda env update --file tdsgrp12_env.yml --prune
 ```
+
+
+## Submitting jobs
+- always submit jobs from within the `translational-data-science-2024-2025-Group12/` folder
+- use `test_configs.sh` and `test_configs.R` as templates
+  - `test_configs.sh`
+    - edit `rscript_filepath` 
+    - edit PBS job params: job name, resources, walltime
+  - `test_configs.R`
+    - leave code for reading `data_dir` and `output_dir` arguments unchanged
+    - set working directory to `data_dir`
+    - save outputs to `output_dir`
+- submit jobs to system with `qsub FILENAME.sh`
+  - check job status with `qstat`
+  - to submit a job dependent on other jobs, `qsub -W depend=afterok:PREV_JOB_ID NEXT_JOB_SCRIPT.sh`
+    > for example, 
+    > ```
+    > $ qstat
+    >    Job ID           Class            Job Name        Status     Comment   
+    > -------------- --------------- -------------------- -------- -------------
+    > 616942         Short           QC                   Running  finishing tomorrow at 02:03
+    > 617006         Short           denoise              Held     waiting on 616942 
+    > 617008         Short           imputeNA             Held     waiting on 617006 
+    > 617010         Throughput      recodeNd             Held     waiting on 617008 
+    > 617011         Short           imputeNd             Held     waiting on 617010 
+    > 617012         Short           descriptive          Held     waiting on 617011 
+    > 617013         Short           PCA                  Held     waiting on 617012
+    > ```
+
