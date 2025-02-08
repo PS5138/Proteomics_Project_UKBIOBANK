@@ -16,8 +16,8 @@ if (length(args) == 2) {
 
 setwd(data_dir)
 dictionaries_dir <- file.path(output_dir, "Dictionaries")
-output_dir <- file.path(output_dir, "Figures")
-dir.create(output_dir)
+figures_dir <- file.path(output_dir, "Figures")
+dir.create(figures_dir)
 
 
 library(tidyverse)
@@ -94,7 +94,7 @@ prop = sort(naprop, decreasing = TRUE)
 prop = prop[prop>=0.05]
 head(prop)
 
-pdf(file.path(output_dir, "Proportion_missing_QC.pdf"), width = 7, height = 5)
+pdf(file.path(figures_dir, "Proportion_missing_QC.pdf"), width = 7, height = 5)
 par(mar=c(5,5,2,1), pty = "m")
 plot(prop, type = "h", ylab="Proportion missing QC", xlab="", xaxt = "n", lwd=1, ylim = c(0,1),
      col=ifelse(prop>=0.5, yes="tomato", no="black"), cex.lab=1.5)
