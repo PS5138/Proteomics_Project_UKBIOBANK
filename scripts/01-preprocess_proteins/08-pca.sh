@@ -2,10 +2,41 @@
 #PBS -l select=1:ncpus=1:mem=10gb
 #PBS -N PCA
 
-cd /rds/general/project/hda_24-25/live/TDS/Group12/Scripts
+# change directory to repo folder
+cd $PBS_O_WORKDIR 
+while [[ $PWD != '/' && ${PWD##*/} != 'translational-data-science-2024-2025-Group12' ]]
+do 
+    cd ..
+done
 
+# print job info 
+echo "Running $PBS_JOBNAME from $PWD"
+echo "Current branch: $(git branch --show-current)"
+
+# load path constants
+source config/hpc_paths.sh 
+
+# activate virtual environment
 module load anaconda3/personal
-source activate r413
+source activate tdsgrp12
 
-Rscript /rds/general/project/hda_24-25/live/TDS/Group12/Scripts/08-pca.R
+# run script
+cd scripts
+rscript_filepath="01-preprocess_proteins/08-pca.R" # specify script to run
+
+if [ ! -f $rscript_filepath ]; then # check if file exists
+    echo "File not found in $PWD - $rscript_filepath"
+else 
+    # create output directory if it does not exist
+    rscript_output_dir="$OUTPUT_DIR/$(dirname $rscript_filepath)"
+    mkdir -p $rscript_output_dir
+
+    # run script 
+    Rscript $rscript_filepath $DATA_DIR $rscript_output_dir
+fi
+
+# log completion time
+echo "Completed: $(date +%F_%T)"
+secs=$SECONDS
+printf 'Time taken: %02dh:%02dm:%02ds\n' $((secs/3600)) $((secs%3600/60)) $((secs%60))
 
