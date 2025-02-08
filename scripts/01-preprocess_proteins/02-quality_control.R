@@ -15,6 +15,7 @@ if (length(args) == 2) {
 }
 
 setwd(data_dir)
+dictionaries_dir <- file.path(output_dir, "Dictionaries")
 output_dir <- file.path(output_dir, "Figures")
 dir.create(output_dir)
 
@@ -22,9 +23,9 @@ dir.create(output_dir)
 library(tidyverse)
 
 ## Load data
-dict_assay = readRDS("Dictionaries/Assay_information_UKB.rds")
-dict_qc = readRDS("Dictionaries/QC_information_UKB.rds")
-dict_sample = readRDS("Dictionaries/UKB_sample_information.rds")
+dict_assay = readRDS(file.path(dictionaries_dir, "Assay_information_UKB.rds"))
+dict_qc = readRDS(file.path(dictionaries_dir, "QC_information_UKB.rds"))
+dict_sample = readRDS(file.path(dictionaries_dir, "UKB_sample_information.rds"))
 
 data = read.csv("olink_protein_matrix.csv")
 rownames(data) = data$X # eid
