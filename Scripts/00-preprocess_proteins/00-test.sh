@@ -19,4 +19,4 @@ source activate tdsgrp12
 
 
 # run script
-Rscript scripts/00-preprocess_proteins/00-test.R $DATA_DIR $OUTPUT_DIR
+Rscript Scripts/00-preprocess_proteins/00-test.R $DATA_DIR $OUTPUT_DIR

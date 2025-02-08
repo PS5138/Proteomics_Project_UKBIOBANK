@@ -19,10 +19,10 @@ final_dataset <- read.csv("final_dataset.csv")
 
 # process data
 print(paste("ukb_extracted:", dim(ukb_extracted)))
-print(colnames(ukb_extracted))
+#print(colnames(ukb_extracted))
 
 print(paste("final_dataset:", dim(final_dataset)))
-print(colnames(final_dataset))
+#print(colnames(final_dataset))
 
 # outputs
 file_connector <- file(file.path(output_dir, "test_output.txt"))
