@@ -4,9 +4,6 @@
 library(data.table)
 source("functions.R")
 
-# Cleaning previous outputs
-system("rm ../Outputs/*")
-
 # Reading arguments
 args <- commandArgs(trailingOnly = TRUE)
 def_path <- as.character(args[1])
@@ -14,6 +11,7 @@ app_data_path <- as.character(args[2])
 hes_main_path <- as.character(args[3])
 hes_diag_path <- as.character(args[4])
 hes_oper_path <- as.character(args[5])
+output_dir <- as.character(args[6])
 
 # Initialising empty lists of codes
 icd10_codes <- icd9_codes <- opcs4_codes <- NULL
@@ -172,7 +170,7 @@ mydata[unknown_eids, "incident_case"] <- NA
 mydata[incident_ids, "time_to_diagnosis"] <- mydata[incident_ids, "date_diagnosis"] - mydata[incident_ids, "date_recr"]
 
 # Saving outputs
-saveRDS(mydata, "../Outputs/output_hes.rds")
+saveRDS(mydata, file.path(output_dir, "output_hes.rds"))
 if (length(unknown_eids) > 0) {
-  saveRDS(unknown_eids, "../Outputs/unclear_prevalent_incident.rds")
+  saveRDS(unknown_eids, file.path(output_dir, "unclear_prevalent_incident.rds"))
 }

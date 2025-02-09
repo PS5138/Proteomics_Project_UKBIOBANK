@@ -10,6 +10,7 @@ def_path <- as.character(args[1])
 app_data_path <- as.character(args[2])
 death_main_path <- as.character(args[3])
 death_cause_path <- as.character(args[4])
+output_dir <- as.character(args[5])
 
 # Initialising empty lists of codes
 icd10_codes <- NULL
@@ -25,7 +26,7 @@ if ("diagnoses_icd10.txt" %in% myfiles) {
 print(paste0("Reading ", length(icd10_codes), " ICD10 codes"))
 
 # Loading HES-based definitions
-mydata <- readRDS("../Outputs/output_hes.rds")
+mydata <- readRDS(file.path(output_dir, "output_hes.rds"))
 
 # Summary of registries-based definitions
 print("Number of cases identified in HES:")
@@ -120,4 +121,4 @@ mydata[incident_ids, "incident_case"] <- 1
 mydata[incident_ids, "time_to_diagnosis"] <- mydata[incident_ids, "date_diagnosis"] - mydata[incident_ids, "date_recr"]
 
 # Saving outputs
-saveRDS(mydata, "../Outputs/output_registries.rds")
+saveRDS(mydata, file.path(output_dir, "output_registries.rds"))

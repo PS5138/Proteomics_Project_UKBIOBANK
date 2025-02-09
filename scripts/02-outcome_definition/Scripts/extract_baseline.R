@@ -1,5 +1,5 @@
 # Objective: define prevalent cases based on additional information reported at baseline.
-install.packages("testthat",repos = "http://cran.us.r-project.org")
+
 library(data.table)
 library(testthat)
 source("functions.R")
@@ -8,9 +8,10 @@ source("functions.R")
 args <- commandArgs(trailingOnly = TRUE)
 def_path <- as.character(args[1])
 app_data_path <- as.character(args[2])
+output_dir <- as.character(args[3])
 
 # Loading registries-based definitions
-mydata <- readRDS("../Outputs/output_registries.rds")
+mydata <- readRDS(file.path(output_dir, "output_registries.rds"))
 
 # Summary of registries-based definitions
 print("Number of cases identified in HES/death registries:")
@@ -110,4 +111,4 @@ test_that("All incident cases have a date of/time to diagnosis", {
 # based on information provided at baseline (not only from HES data).
 
 # Saving outputs
-saveRDS(mydata, "../Outputs/output_final.rds")
+saveRDS(mydata, file.path(output_dir, "output_final.rds"))
