@@ -1,0 +1,45 @@
+#PBS -l walltime=5:00:00
+#PBS -l select=1:ncpus=1:mem=50gb
+#PBS -N recode_extracted
+
+# change directory to repo folder
+cd $PBS_O_WORKDIR 
+while [[ $PWD != '/' && ${PWD##*/} != 'translational-data-science-2024-2025-Group12' ]]
+do 
+    cd ..
+done
+
+# print job info 
+echo "Running $PBS_JOBNAME from $PWD"
+echo "Current branch: $(git branch --show-current)"
+
+# load path constants
+source config/hpc_paths.sh 
+
+# activate virtual environment
+module load anaconda3/personal
+source activate tdsgrp12
+
+# define input file paths
+extraction_recoding_dir="03-extraction_and_recoding"
+rscript_filepath="$extraction_recoding_dir/scripts/scripts/03-recode_variables.R" # specify script to run
+
+# run script
+cd scripts
+if [ ! -f $rscript_filepath ]; then # check if file exists
+    echo "File not found in $PWD - $rscript_filepath"
+else 
+    # create output directory 
+    rscript_output_dir="$OUTPUT_DIR/$extraction_recoding_dir"
+    mkdir -p $rscript_output_dir
+
+    # run script 
+    Rscript $rscript_filepath $extraction_recoding_dir $rscript_output_dir
+fi
+
+
+# log completion time
+echo "\n=========="
+echo "Completed: $(date +%F_%T)"
+secs=$SECONDS
+printf "Time taken: %02dh:%02dm:%02ds\n" $((secs/3600)) $((secs%3600/60)) $((secs%60))

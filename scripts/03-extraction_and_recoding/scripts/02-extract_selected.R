@@ -4,22 +4,17 @@
 library(data.table)
 library(openxlsx)
 
-# Cleaning previous outputs
-dir.create("../outputs", showWarnings = FALSE)
-if (length(list.files("outputs")) > 0) {
-  system("rm ../outputs/*")
-}
-
-# Creating directory for codings
-dir.create("../parameters/codings", showWarnings = FALSE)
-
 # Reading arguments
 args <- commandArgs(trailingOnly = TRUE)
-ukb_path <- "/rds/general/project/hda_24-25/live/TDS/General/Data/ukb677583.csv"
-#### ukb_path <- as.character(args[1])
+ukb_path <- as.character(args[1])
+extraction_recoding_dir <- as.character(args[2])
+output_dir <- as.character(args[3])
+
+# Creating directory for codings
+dir.create(file.path(extraction_recoding_dir, "parameters/codings"), showWarnings = FALSE)
 
 # Loading xlsx file with selections
-choices <- read.xlsx("../parameters/selection.xlsx")
+choices <- read.xlsx(file.path(extraction_recoding_dir, "parameters/selection.xlsx"))
 choices <- choices[choices$FieldID %in% c("31", "21000", "21001", "21022"), ] #sex, ethnicity, bmi, age at recruitment.
 
 # Printing message
@@ -59,7 +54,7 @@ rownames(choices) <- choices$CodingName
 
 
 # Loading coding provided by UK Biobank
-codings <- fread("../docs/Codings.csv", data.table = FALSE) # Codings for categorical outcomes: https://biobank.ctsu.ox.ac.uk/crystal/exinfo.cgi?src=accessing_data_guide
+codings <- fread(file.path(extraction_recoding_dir, "docs/Codings.csv"), data.table = FALSE) # Codings for categorical outcomes: https://biobank.ctsu.ox.ac.uk/crystal/exinfo.cgi?src=accessing_data_guide
 
 # Extracting the relevant data coding
 coding_ids <- unique(choices$Coding)
@@ -70,7 +65,7 @@ for (i in 1:length(coding_ids)) {
   tmp <- codings[codings$Coding %in% codeID, -1]
   tmp <- cbind(tmp, tmp)
   colnames(tmp) <- c("OriginalValue", "OriginalMeaning", "RecodedValue", "RecodedMeaning")
-  write.table(tmp, paste0("../parameters/codings/codes_", codeID, ".txt"),
+  write.table(tmp, file.path(extraction_recoding_dir, paste0("parameters/codings/codes_", codeID, ".txt")),
     row.names = FALSE, col.names = TRUE
   )
   utils::setTxtProgressBar(pb, i / length(coding_ids))
@@ -79,7 +74,7 @@ cat("\n")
 
 # Preparing template for recoding of continuous variables
 tmp <- data.frame(MinValue = NA, MaxValue = NA, RecodedValue = NA, RecodedMeaning = NA)
-write.table(tmp, paste0("../parameters/codings/codes_template_continuous.txt"),
+write.table(tmp, file.path(extraction_recoding_dir, paste0("parameters/codings/codes_template_continuous.txt")),
   row.names = FALSE, col.names = TRUE
 )
 
@@ -96,7 +91,7 @@ choices$FigureNameWithUnit[unit_ids] <- paste0(choices$FigureName[unit_ids], " (
 print(choices[,c("FieldID", "Coding")])
 
 # Preparing additional column information
-saveRDS(choices, "../outputs/annot.rds")
+saveRDS(choices, file.path(output_dir, "annot.rds"))
 
 # Saving extracted dataset
-saveRDS(mydata, "../outputs/ukb_extracted.rds")
+saveRDS(mydata, file.path(output_dir, "ukb_extracted.rds"))

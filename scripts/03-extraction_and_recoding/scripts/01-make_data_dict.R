@@ -6,17 +6,19 @@ library(openxlsx)
 
 # Reading arguments
 args <- commandArgs(trailingOnly = TRUE)
-ukb_path <- "/rds/general/project/hda_24-25/live/TDS/General/Data/ukb677583.csv"
-#ukb_path <- as.character(args[1])
+ukb_path <- as.character(args[1])
+extraction_recoding_dir <- as.character(args[2])
+
+setwd(extraction_recoding_dir)
 
 # Creating the parametrisation folder
-dir.create("../parameters", showWarnings = FALSE)
+dir.create("parameters", showWarnings = FALSE)
 
 # Loading the data
 ukb_main_columns <- colnames(fread(ukb_path, data.table = FALSE, nrows = 0)) # unique IDS from current UKBB basket
 
 # Loading UK Biobank files
-dict <- fread("../docs/Data_Dictionary_Showcase.csv", data.table = FALSE) # Data dictionary from UKBB: https://biobank.ctsu.ox.ac.uk/crystal/exinfo.cgi?src=accessing_data_guide
+dict <- fread("docs/Data_Dictionary_Showcase.csv", data.table = FALSE) # Data dictionary from UKBB: https://biobank.ctsu.ox.ac.uk/crystal/exinfo.cgi?src=accessing_data_guide
 
 # Extracting field IDs
 IDs <- unique(gsub("-.*", "", gsub("X", "", ukb_main_columns))) # unique IDS from application. Removing array & instance info.
@@ -59,11 +61,11 @@ matchedDict <- matchedDict[, c(
 )]
 
 # # Saving as csv file
-# readr::write_csv(matchedDict, "../outputs/matchedDict.csv")
+# readr::write_csv(matchedDict, "matchedDict.csv")
 
 # Saving as excel file
 wb <- createWorkbook()
 addWorksheet(wb, "Fields")
 writeData(wb, sheet = "Fields", matchedDict)
 freezePane(wb, sheet = "Fields", firstRow = TRUE, firstCol = TRUE)
-saveWorkbook(wb, "../parameters/selection.xlsx", overwrite = TRUE)
+saveWorkbook(wb, "parameters/selection.xlsx", overwrite = TRUE)

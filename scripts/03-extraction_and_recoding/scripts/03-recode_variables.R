@@ -3,9 +3,14 @@
 
 library(openxlsx)
 
+# Reading arguments
+args <- commandArgs(trailingOnly = TRUE)
+extraction_recoding_dir <- as.character(args[1])
+output_dir <- as.character(args[2])
+
 # Loading outputs from previous steps
-choices <- readRDS("../outputs/annot.rds")
-mydata <- readRDS("../outputs/ukb_extracted.rds")
+choices <- readRDS(file.path(output_dir, "annot.rds"))
+mydata <- readRDS(file.path(output_dir, "ukb_extracted.rds"))
 
 # Initialising objects
 weird_recoding <- NULL
@@ -20,7 +25,7 @@ for (k in 1:ncol(mydata)) {
 
   if (!is.na(tmp_coding_id)) {
     # Extracting corresponding coding (if any)
-    coding <- read.table(paste0("../parameters/codings/codes_", tmp_coding_id, ".txt"), header = TRUE, stringsAsFactors = FALSE)
+    coding <- read.table(file.path(extraction_recoding_dir, paste0("parameters/codings/codes_", tmp_coding_id, ".txt")), header = TRUE, stringsAsFactors = FALSE)
     coding$RecodedValue[coding$RecodedValue == "NA"] <- NA
     coding$RecodedMeaning[coding$RecodedMeaning == "NA"] <- NA
 
@@ -71,7 +76,7 @@ if (length(weird_recoding) > 0) {
 }
 
 # Additional recoding of continuous variables
-continuous_codings <- list.files(path = "../parameters/codings", pattern = "codes_field")
+continuous_codings <- list.files(path = file.path(extraction_recoding_dir, "parameters/codings"), pattern = "codes_field")
 if (length(continuous_codings) > 0) {
   print(paste0("Detected ", length(continuous_codings), " coding(s) for continuous variables:"))
   print(cbind(continuous_codings))
@@ -80,7 +85,7 @@ if (length(continuous_codings) > 0) {
   fields_to_recode <- gsub("\\..*", "", gsub(".*_", "", continuous_codings))
   for (i in length(fields_to_recode)) {
     tmp_coding_name <- choices[which(choices$FieldID == fields_to_recode[i]), "CodingName"]
-    coding <- read.table(paste0("../parameters/codings/", continuous_codings[i]),
+    coding <- read.table(file.path(extraction_recoding_dir, paste0("parameters/codings/", continuous_codings[i])),
       header = TRUE, stringsAsFactors = FALSE
     )
     ids <- which(gsub("\\..*", "", colnames(mydata)) == tmp_coding_name)
@@ -122,7 +127,7 @@ for (k in 1:nrow(choices)) {
 }
 
 # Preparing additional column information
-write.xlsx(choices, "../parameters/parameters.xlsx")
+write.xlsx(choices, file.path(extraction_recoding_dir, "parameters/parameters.xlsx"))
 
 # Saving extracted dataset
-saveRDS(mydata, "../outputs/ukb_recoded.rds")
+saveRDS(mydata, file.path(output_dir, "ukb_recoded.rds"))
