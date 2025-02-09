@@ -225,6 +225,7 @@ dependencies:
   - r-openxlsx=4.2.8=r44h93ab643_0
   - r-parallelly=1.42.0=r44h2b5f3a1_0
   - r-pbkrtest=0.5.3=r44hc72bb7e_0
+  - r-pheatmap=1.0.12=r44hc72bb7e_5
   - r-pillar=1.10.1=r44hc72bb7e_0
   - r-pkgbuild=1.4.6=r44hc72bb7e_0
   - r-pkgconfig=2.0.3=r44hc72bb7e_4
