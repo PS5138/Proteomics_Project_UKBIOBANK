@@ -45,7 +45,7 @@ X[X < LOD_table] = NA
 ndprop = apply(X, 2, function(x) sum(is.na(x), na.rm = T)/nrow(X))
 prop = sort(ndprop, decreasing = TRUE)
 
-pdf(file.path(output_dir, "Figures/Proportion_low_detection.pdf", width = 7, height = 5))
+pdf(file.path(output_dir, "Figures/Proportion_low_detection.pdf"), width = 7, height = 5)
 par(mar=c(1,5,2,1), pty = "m")
 plot(prop, type = "h", ylab="Proportion of non-detects", xlab="", xaxt = "n", lwd=1, ylim = c(0,1),
      col=ifelse(prop>=0.5, yes="tomato", no="black"), cex.lab=1.5)
