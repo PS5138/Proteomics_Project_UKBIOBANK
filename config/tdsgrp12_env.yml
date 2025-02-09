@@ -259,6 +259,7 @@ dependencies:
   - r-rematch=2.0.0=r44hc72bb7e_1
   - r-rematch2=2.1.2=r44hc72bb7e_4
   - r-remotes=2.5.0=r44hc72bb7e_1
+  - r-renv=1.1.1=r44hc72bb7e_0
   - r-reprex=2.1.1=r44hc72bb7e_1
   - r-reshape2=1.4.4=r44h0d4f4ea_4
   - r-rlang=1.1.5=r44h93ab643_0
