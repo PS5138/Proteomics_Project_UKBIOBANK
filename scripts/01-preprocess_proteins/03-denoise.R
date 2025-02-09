@@ -16,8 +16,8 @@ if (length(args) == 2) {
 
 setwd(data_dir)
 
-renv::activate()
-renv::restore()
+renv::activate() # re-activate renv with lme4
+renv::restore() # reproduce environment (install same package versions) from lockfile metadata
 
 library(tidyverse)
 library(lme4)
@@ -68,4 +68,3 @@ saveRDS(denoised, "Proteins_denoised.rds")
 saveRDS(vcov_res, "Random_effects_vcov.rds")
 
 renv::deactivate()
-
