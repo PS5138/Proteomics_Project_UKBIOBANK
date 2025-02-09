@@ -16,6 +16,9 @@ if (length(args) == 2) {
 
 setwd(data_dir)
 
+renv::activate()
+renv::restore()
+
 library(tidyverse)
 library(lme4)
 
@@ -63,4 +66,6 @@ rownames(denoised) = rownames(proteins)
 
 saveRDS(denoised, "Proteins_denoised.rds")
 saveRDS(vcov_res, "Random_effects_vcov.rds")
+
+renv::deactivate()
 

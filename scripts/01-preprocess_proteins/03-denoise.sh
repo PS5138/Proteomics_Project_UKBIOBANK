@@ -32,7 +32,8 @@ else
     mkdir -p $rscript_output_dir
 
     # run script 
-    Rscript $rscript_filepath $DATA_DIR $rscript_output_dir
+    cd $(dirname $rscript_filepath)
+    Rscript $(basename $rscript_filepath) $DATA_DIR $rscript_output_dir
 fi
 
 # log completion time
