@@ -2,15 +2,15 @@
 Project 2 (Endotypes)
 
 - [TDS 2024-2025 Group 12](#tds-2024-2025-group-12)
-	- [Version control with `git`](#version-control-with-git)
-		- [Setting up the git repository on the HPC](#setting-up-the-git-repository-on-the-hpc)
-		- [Making changes to the repository / common git commands](#making-changes-to-the-repository--common-git-commands)
-	- [Dependency management with `conda`](#dependency-management-with-conda)
-		- [Setting up a new conda environment](#setting-up-a-new-conda-environment)
-		- [Activating conda environment `tdsgrp12`](#activating-conda-environment-tdsgrp12)
-		- [Installing new packages](#installing-new-packages)
-		- [Updating environment with new configuration](#updating-environment-with-new-configuration)
-	- [Submitting jobs](#submitting-jobs)
+  - [Version control with `git`](#version-control-with-git)
+    - [Setting up the git repository on the HPC](#setting-up-the-git-repository-on-the-hpc)
+    - [Making changes to the repository / common git commands](#making-changes-to-the-repository--common-git-commands)
+  - [Dependency management with `conda`](#dependency-management-with-conda)
+    - [Setting up a new conda environment](#setting-up-a-new-conda-environment)
+    - [Activating conda environment `tdsgrp12`](#activating-conda-environment-tdsgrp12)
+    - [Installing new packages](#installing-new-packages)
+    - [Updating environment with new configuration](#updating-environment-with-new-configuration)
+  - [Submitting jobs](#submitting-jobs)
 
 
 ## Version control with `git`
@@ -69,13 +69,28 @@ source activate tdsgrp12
 ```
 
 ### Installing new packages
-- Most packages should be installed through the command line with `conda install conda-forge::r-PACKAGENAME` or `conda install bioconda::r-PACKAGENAME`. 
-- Bioconductor packages can be installed through the command line with `conda install bioconda::bioconductor-PACKAGENAME`. 
+- Most packages should be installed through the command line with 
+  - `conda install conda-forge::r-PACKAGENAME` 
+  - `conda install bioconda::r-PACKAGENAME`
+  - `conda install bioconda::bioconductor-PACKAGENAME` for Bioconductor packages 
 - Avoid installing packages with `install.packages()` or `BiocManager::install()` in R as these packages will not be tracked by conda and can cause conflicts with existing packages in the environment.
 - After installing a new package, remember to update the environment configuration file, `tdsgrp12_env.yml`
 	```
 	conda env export > config/tdsgrp12_env.yml
 	```
+
+> **NOTE:** this is with the exception of [01-preprocess_proteins/03-denoise.R](./scripts/01-preprocess_proteins/03-denoise.R)
+>- this script required `lme4` to be installed from CRAN as there were issues with the versions available through conda (lme4=1.1_35.5 and r-matrix=1.7_2 from conda-forge)
+> ```
+> Warning message:
+> In check_dep_version() : ABI version mismatch: 
+> lme4 was built with Matrix ABI version 1
+> Current Matrix ABI version is 2
+> Please re-install lme4 from source or restore original ‘Matrix’ package
+> ```
+>- the libraries for running just this file are managed with `renv` instead (docs [here](https://rstudio.github.io/renv/articles/renv.html))
+>- the renv was created using [init_lme4_renv.R](./scripts/01-preprocess_proteins/init_lme4_renv.R), and reactivated whenever [03-denoise.R](./scripts/01-preprocess_proteins/03-denoise.R) is run
+>- there is no need to run [init_lme4_renv.R](./scripts/01-preprocess_proteins/init_lme4_renv.R) each time before [03-denoise.R](./scripts/01-preprocess_proteins/03-denoise.R), this script is just shared for reference
 
 ### Updating environment with new configuration
 Whenever changes are made to `tdsgrp12_env.yml` (e.g. someone installed a new package), update the `tdsgrp12` conda environment to include these changes. 
@@ -85,7 +100,11 @@ conda env update --file tdsgrp12_env.yml --prune
 
 
 ## Submitting jobs
-- always submit jobs from within the `translational-data-science-2024-2025-Group12/` folder
+- on HPC, go to repo directory with `cd translational-data-science-2024-2025-Group12/` 
+- check current branch and that scripts are up to date with `git fetch`, `git status`
+  - `git checkout BRANCH` to change branch
+  - `git pull` to get latest version of branch 
+- always submit jobs from within the repo directory using `qsub SCRIPTNAME.sh`
 - use `test_configs.sh` and `test_configs.R` as templates
   - `test_configs.sh`
     - edit `rscript_filepath` 
@@ -94,20 +113,21 @@ conda env update --file tdsgrp12_env.yml --prune
     - leave code for reading `data_dir` and `output_dir` arguments unchanged
     - set working directory to `data_dir`
     - save outputs to `output_dir`
-- submit jobs to system with `qsub FILENAME.sh`
-  - check job status with `qstat`
-  - to submit a job dependent on other jobs, `qsub -W depend=afterok:PREV_JOB_ID NEXT_JOB_SCRIPT.sh`
-    > for example, 
-    > ```
-    > $ qstat
-    >    Job ID           Class            Job Name        Status     Comment   
-    > -------------- --------------- -------------------- -------- -------------
-    > 616942         Short           QC                   Running  finishing tomorrow at 02:03
-    > 617006         Short           denoise              Held     waiting on 616942 
-    > 617008         Short           imputeNA             Held     waiting on 617006 
-    > 617010         Throughput      recodeNd             Held     waiting on 617008 
-    > 617011         Short           imputeNd             Held     waiting on 617010 
-    > 617012         Short           descriptive          Held     waiting on 617011 
-    > 617013         Short           PCA                  Held     waiting on 617012
-    > ```
-
+- check job status with `qstat`
+- to add another job which waits for an existing jobs to complete, `qsub -W depend=afterok:PREV_JOB_ID NEXT_JOB_SCRIPT.sh`
+  > for example, for dependent steps
+  > ```
+  >    Job ID           Class            Job Name        Status     Comment   
+  > -------------- --------------- -------------------- -------- -------------
+  > 616942         Short           QC                   Running  finishing tomorrow at 02:03
+  > 617006         Short           denoise              Held     waiting on 616942 
+  > 617008         Short           imputeNA             Held     waiting on 617006 
+  > ```
+- when jobs are complete, 
+  - check outputs in output folder (`/rds/general/project/hda_24-25/live/TDS/Group12/Outputs`)
+  - to upload outputs to github, 
+    - make sure sensitive data is NOT uploaded
+    - copy output file to repo with `cp OUTPUTFILE ~/translational-data-science-2024-2025-Group12/PATH`
+    - add output to commit (`git add PATH/OUTPUTFILE`, `git commit -m "look at my output!"`) 
+    - push commit (`git push origin BRANCH`)
+  - optional: remove all log files (`.e`, `.o`) with `./scripts/utils/rcs_cluster_scripts/clear_logs`
