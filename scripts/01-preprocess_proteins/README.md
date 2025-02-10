@@ -14,6 +14,8 @@ Data Processing steps (number corresponds to script):
 7. Calculate pairwise Spearman's correlation coefficient.
 8. Perform Principal Component Analysis (PCA).
 
+To add all 8 scripts to job queue in sequence, run `./add_all_preprocess_proteins_to_queue.sh`
+
 Data files required: projects/hda_24-25/live/TDS/Proteins/Data/
 - olink_protein_matrix.csv
 - coding143.tsv
