@@ -2,6 +2,13 @@
 
 rm(list=ls())
 
+# Activate renv for lme4
+renv::activate() # re-activate renv with lme4
+renv::restore() # reproduce environment (install same package versions) from lo$
+
+library(lme4)
+library(dplyr)
+
 ## Set up data and output directories
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 2) {
@@ -16,11 +23,6 @@ if (length(args) == 2) {
 
 setwd(data_dir)
 
-renv::activate() # re-activate renv with lme4
-renv::restore() # reproduce environment (install same package versions) from lockfile metadata
-
-library(tidyverse)
-library(lme4)
 
 proteins = readRDS("Proteins_na_filtered.rds")
 

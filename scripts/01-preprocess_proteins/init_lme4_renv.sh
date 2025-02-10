@@ -1,6 +1,6 @@
 #PBS -l walltime=1:00:00
 #PBS -l select=1:ncpus=1:mem=5gb
-#PBS -N lme4_renv
+#PBS -N init_lme4_renv
 
 # change directory to repo folder
 cd $PBS_O_WORKDIR 
@@ -23,7 +23,7 @@ source activate tdsgrp12
 # run script
 cd scripts/01-preprocess_proteins
 
-Rscript 03b-create_lme4_renv.R $PWD
+Rscript init_lme4_renv.R $PWD
 
 # log completion time
 echo "\n=========="

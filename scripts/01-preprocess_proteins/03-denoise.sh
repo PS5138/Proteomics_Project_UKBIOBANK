@@ -32,7 +32,7 @@ else
     mkdir -p $rscript_output_dir
 
     # run script 
-    cd $(dirname $rscript_filepath)
+    cd $(dirname $rscript_filepath) # change directory to renv location
     Rscript $(basename $rscript_filepath) $DATA_DIR $rscript_output_dir
 fi
 
