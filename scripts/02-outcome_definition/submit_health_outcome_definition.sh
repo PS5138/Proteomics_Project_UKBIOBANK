@@ -38,17 +38,17 @@ death_main_path="$DATA_DIR/death.txt"
 death_cause_path="$DATA_DIR/death_cause.txt"
 
 # run scripts
-echo "\n===== Running extract_hes ====="
+echo -e "\n===== Running extract_hes ====="
 Rscript scripts/extract_hes.R $def_path $app_data_path $hes_main_path $hes_diag_path $hes_oper_path $rscript_output_dir
 
-echo "\n===== Running extract_death ====="
+echo -e "\n===== Running extract_death ====="
 Rscript scripts/extract_death.R $def_path $app_data_path $death_main_path $death_cause_path $rscript_output_dir
 
-echo "\n===== Running extract_baseline ====="
+echo -e "\n===== Running extract_baseline ====="
 Rscript scripts/extract_baseline.R $def_path $app_data_path $rscript_output_dir
 
 # log completion time
-echo "\n=========="
+echo -e "\n=========="
 echo "Completed: $(date +%F_%T)"
 secs=$SECONDS
 printf "Time taken: %02dh:%02dm:%02ds\n" $((secs/3600)) $((secs%3600/60)) $((secs%60))

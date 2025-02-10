@@ -26,7 +26,7 @@ cd scripts/01-preprocess_proteins
 Rscript init_lme4_renv.R $PWD
 
 # log completion time
-echo "\n=========="
+echo -e "\n=========="
 echo "Completed: $(date +%F_%T)"
 secs=$SECONDS
 printf "Time taken: %02dh:%02dm:%02ds\n" $((secs/3600)) $((secs%3600/60)) $((secs%60))
