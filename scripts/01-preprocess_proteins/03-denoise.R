@@ -1,12 +1,33 @@
 # OLINK: Denoise data using linear mixed models
 
-library(tidyverse)
+rm(list=ls())
+
+# Activate renv for lme4
+renv::activate() # re-activate renv with lme4
+renv::restore() # reproduce environment (install same package versions) from lo$
+
 library(lme4)
+library(dplyr)
 
-proteins = readRDS("../Data/Proteins_na_filtered.rds")
+## Set up data and output directories
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) == 2) {
+  data_dir <- args[1]
+  print(paste("Data directory:", data_dir))
+  output_dir <- args[2]
+  print(paste("Output directory:", output_dir))
+} else {
+  stop(paste0("Invalid number of arguments provided (", length(args),
+              ", expected 2). Please specify input and output directories."))
+}
 
-dict_qc = readRDS("../Dictionaries/QC_information_UKB.rds")
-dict_sample = readRDS("../Dictionaries/UKB_sample_information.rds")
+setwd(data_dir)
+
+
+proteins = readRDS("Proteins_na_filtered.rds")
+
+dict_qc = readRDS(file.path(output_dir, "Dictionaries/QC_information_UKB.rds"))
+dict_sample = readRDS(file.path(output_dir, "Dictionaries/UKB_sample_information.rds"))
 
 # Create sample key with plate ID, well ID and processing start date
 
@@ -45,6 +66,7 @@ cat("\n")
 colnames(denoised) = colnames(proteins)
 rownames(denoised) = rownames(proteins)
 
-saveRDS(denoised, "../Data/Proteins_denoised.rds")
-saveRDS(vcov_res, "../Data/Random_effects_vcov.rds")
+saveRDS(denoised, "Proteins_denoised.rds")
+saveRDS(vcov_res, "Random_effects_vcov.rds")
 
+renv::deactivate()

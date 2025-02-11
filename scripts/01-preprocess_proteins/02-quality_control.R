@@ -1,12 +1,33 @@
 # OLINK: Filtering / Recoding missing values
 
+rm(list=ls())
+
+## Set up data and output directories
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) == 2) {
+  data_dir <- args[1]
+  print(paste("Data directory:", data_dir))
+  output_dir <- args[2]
+  print(paste("Output directory:", output_dir))
+} else {
+  stop(paste0("Invalid number of arguments provided (", length(args),
+              ", expected 2). Please specify input and output directories."))
+}
+
+setwd(data_dir)
+dictionaries_dir <- file.path(output_dir, "Dictionaries")
+figures_dir <- file.path(output_dir, "Figures")
+dir.create(figures_dir)
+
+
 library(tidyverse)
 
-dict_assay = readRDS("../Dictionaries/Assay_information_UKB.rds")
-dict_qc = readRDS("../Dictionaries/QC_information_UKB.rds")
-dict_sample = readRDS("../Dictionaries/UKB_sample_information.rds")
+## Load data
+dict_assay = readRDS(file.path(dictionaries_dir, "Assay_information_UKB.rds"))
+dict_qc = readRDS(file.path(dictionaries_dir, "QC_information_UKB.rds"))
+dict_sample = readRDS(file.path(dictionaries_dir, "UKB_sample_information.rds"))
 
-data = read.csv("../Data/olink_protein_matrix.csv")
+data = read.csv("olink_protein_matrix.csv")
 rownames(data) = data$X # eid
 proteins = data[,-1]
 
@@ -30,7 +51,7 @@ for(k in 1:ncol(proteins)){
   utils::setTxtProgressBar(pb, k/ncol(proteins))
 }
 
-saveRDS(proteins_recoded, "../Data/Proteins_na_recoded.rds")
+saveRDS(proteins_recoded, "Proteins_na_recoded.rds")
 
 ## Check samples with no LOD ----
 
@@ -73,8 +94,7 @@ prop = sort(naprop, decreasing = TRUE)
 prop = prop[prop>=0.05]
 head(prop)
 
-dir.create("../Figures")
-pdf("../Figures/Proportion_missing_QC.pdf", width = 7, height = 5)
+pdf(file.path(figures_dir, "Proportion_missing_QC.pdf"), width = 7, height = 5)
 par(mar=c(5,5,2,1), pty = "m")
 plot(prop, type = "h", ylab="Proportion missing QC", xlab="", xaxt = "n", lwd=1, ylim = c(0,1),
      col=ifelse(prop>=0.5, yes="tomato", no="black"), cex.lab=1.5)
@@ -88,7 +108,7 @@ dev.off()
 
 proteins_sub = proteins_recoded[,naprop<0.5]
 
-saveRDS(proteins_sub, "../Data/Proteins_na_filtered.rds")
+saveRDS(proteins_sub, "Proteins_na_filtered.rds")
 
 ## Check for zero values ----
 X = proteins_sub
