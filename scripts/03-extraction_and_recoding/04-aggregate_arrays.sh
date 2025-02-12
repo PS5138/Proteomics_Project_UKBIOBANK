@@ -46,6 +46,8 @@ zip -r $zip_name.zip $zip_name
 rm -rf $zip_name
 mv $zip_name.zip $rscript_output_dir
 
+source ../utils/mod_folder_permissions.sh
+
 # log completion time
 echo -e "\n=========="
 echo "Completed: $(date +%F_%T)"

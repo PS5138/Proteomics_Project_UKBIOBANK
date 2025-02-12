@@ -47,6 +47,9 @@ Rscript scripts/extract_death.R $def_path $app_data_path $death_main_path $death
 echo -e "\n===== Running extract_baseline ====="
 Rscript scripts/extract_baseline.R $def_path $app_data_path $rscript_output_dir
 
+# update permissions to data/outputs folders
+source ../utils/mod_folder_permissions.sh
+
 # log completion time
 echo -e "\n=========="
 echo "Completed: $(date +%F_%T)"

@@ -37,6 +37,7 @@ else
     Rscript $rscript_filepath $extraction_recoding_dir $rscript_output_dir
 fi
 
+source utils/mod_folder_permissions.sh
 
 # log completion time
 echo -e "\n=========="

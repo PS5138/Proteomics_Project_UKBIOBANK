@@ -33,6 +33,7 @@ else
     Rscript $rscript_filepath $UKB_PATH $extraction_recoding_dir
 fi
 
+source utils/mod_folder_permissions.sh
 
 # log completion time
 echo -e "\n=========="

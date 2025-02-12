@@ -35,6 +35,8 @@ else
     Rscript $rscript_filepath $DATA_DIR $rscript_output_dir
 fi
 
+source utils/mod_folder_permissions.sh
+
 # log completion time
 echo -e "\n=========="
 echo "Completed: $(date +%F_%T)"
