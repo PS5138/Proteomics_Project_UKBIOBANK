@@ -1,0 +1,8 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-3" "Prefer not to answer" "-3" "Prefer not to answer"
+"-7" "None of the above" "-7" "None of the above"
+"1" "Walking for pleasure (not as a means of transport)" "1" "Walking for pleasure (not as a means of transport)"
+"2" "Other exercises (eg: swimming, cycling, keep fit, bowling)" "2" "Other exercises (eg: swimming, cycling, keep fit, bowling)"
+"3" "Strenuous sports" "3" "Strenuous sports"
+"4" "Light DIY (eg: pruning, watering the lawn)" "4" "Light DIY (eg: pruning, watering the lawn)"
+"5" "Heavy DIY (eg: weeding, lawn mowing, carpentry, digging)" "5" "Heavy DIY (eg: weeding, lawn mowing, carpentry, digging)"

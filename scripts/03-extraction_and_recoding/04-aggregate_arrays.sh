@@ -22,7 +22,7 @@ source activate tdsgrp12
 
 # define input file paths
 extraction_recoding_dir="03-extraction_and_recoding"
-rscript_filepath="$extraction_recoding_dir/scripts/scripts/04-aggregate_arrays.R" # specify script to run
+rscript_filepath="$extraction_recoding_dir/scripts/04-aggregate_arrays.R" # specify script to run
 
 # run script
 cd scripts

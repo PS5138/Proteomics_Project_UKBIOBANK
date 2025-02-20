@@ -1,0 +1,6 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-1" "Do not know" "-1" "Do not know"
+"-3" "Prefer not to answer" "-3" "Prefer not to answer"
+"1" "Thinner" "1" "Thinner"
+"2" "Plumper" "2" "Plumper"
+"3" "About average" "3" "About average"
