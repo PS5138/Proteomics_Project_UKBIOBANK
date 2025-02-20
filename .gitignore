@@ -1,2 +1,4 @@
 # qsub log files
 **/*.[oe][0-9]*
+# macOS files
+**/.DS_Store
