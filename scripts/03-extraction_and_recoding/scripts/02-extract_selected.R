@@ -15,8 +15,6 @@ dir.create(file.path(extraction_recoding_dir, "parameters/codings"), showWarning
 
 # Loading xlsx file with selections
 choices <- read.xlsx(file.path(extraction_recoding_dir, "parameters/selection.xlsx"))
-# TODO remove this line of harcoded fields?
-# choices <- choices[choices$FieldID %in% c("31", "21000", "21001", "21022"), ] #sex, ethnicity, bmi, age at recruitment.
 
 # Printing message
 print(paste0("N=", sum(!is.na(choices$CodingName)), " field IDs have been selected for extraction:"))
