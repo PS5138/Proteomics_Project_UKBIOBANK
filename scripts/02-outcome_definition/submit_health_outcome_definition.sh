@@ -32,11 +32,11 @@ mkdir -p $rscript_output_dir
 # define paths to input files
 def_path="$PWD/definitions/CKD/"
 app_data_path=$UKB_PATH
-hes_main_path="$DATA_DIR/hesin.txt"
-hes_diag_path="$DATA_DIR/hesin_diag.txt"
-hes_oper_path="$DATA_DIR/hesin_oper.txt"
-death_main_path="$DATA_DIR/death.txt"
-death_cause_path="$DATA_DIR/death_cause.txt"
+hes_main_path="$UKB_DATA_DIR/hesin.txt"
+hes_diag_path="$UKB_DATA_DIR/hesin_diag.txt"
+hes_oper_path="$UKB_DATA_DIR/hesin_oper.txt"
+death_main_path="$UKB_DATA_DIR/death.txt"
+death_cause_path="$UKB_DATA_DIR/death_cause.txt"
 
 # run scripts
 echo -e "\n===== Running extract_hes ====="
