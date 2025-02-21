@@ -2,7 +2,7 @@
 # recorded in Hospital Episode Statistics and death registry data.
 
 library(data.table)
-source("functions.R")
+source("scripts/functions.R")
 
 # Reading arguments
 args <- commandArgs(trailingOnly = TRUE)

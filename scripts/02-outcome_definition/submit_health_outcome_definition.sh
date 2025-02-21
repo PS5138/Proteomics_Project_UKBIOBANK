@@ -25,12 +25,13 @@ cd scripts/$outcome_def_dir
 
 # clean output directory 
 rscript_output_dir="$OUTPUT_DIR/$outcome_def_dir"
+echo "Create directory at $rscript_output_dir"
 rm -rf $rscript_output_dir
 mkdir -p $rscript_output_dir
 
 # define paths to input files
 def_path="$PWD/definitions/CKD/"
-app_data_path="$DATA_DIR/ukb677583.csv"
+app_data_path=$UKB_PATH
 hes_main_path="$DATA_DIR/hesin.txt"
 hes_diag_path="$DATA_DIR/hesin_diag.txt"
 hes_oper_path="$DATA_DIR/hesin_oper.txt"

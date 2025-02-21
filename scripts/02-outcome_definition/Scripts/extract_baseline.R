@@ -2,7 +2,7 @@
 
 library(data.table)
 library(testthat)
-source("functions.R")
+source("scripts/functions.R")
 
 # Reading arguments
 args <- commandArgs(trailingOnly = TRUE)
