@@ -61,12 +61,19 @@ coding_ids <- coding_ids[!is.na(coding_ids)]
 pb <- utils::txtProgressBar(style = 3)
 for (i in 1:length(coding_ids)) {
   codeID <- as.character(coding_ids[i])
-  tmp <- codings[codings$Coding %in% codeID, -1]
-  tmp <- cbind(tmp, tmp)
-  colnames(tmp) <- c("OriginalValue", "OriginalMeaning", "RecodedValue", "RecodedMeaning")
-  write.table(tmp, file.path(extraction_recoding_dir, paste0("parameters/codings/codes_", codeID, ".txt")),
-    row.names = FALSE, col.names = TRUE
-  )
+  codes_filepath <- file.path(extraction_recoding_dir, paste0("parameters/codings/codes_", codeID, ".txt"))
+  if (!file.exists(codes_filepath)) {
+    print(paste0("CREATING NEW CODINGS: codes_", codeID, ".txt"))
+    tmp <- codings[codings$Coding %in% codeID, -1]
+    tmp <- cbind(tmp, tmp)
+    colnames(tmp) <- c("OriginalValue", "OriginalMeaning", "RecodedValue", "RecodedMeaning")
+    write.table(tmp, codes_filepath,
+      row.names = FALSE, col.names = TRUE
+    )
+  } 
+  # else {
+  #   print(paste0("Leaving existing codes_", codeID, ".txt unchanged"))
+  # }
   utils::setTxtProgressBar(pb, i / length(coding_ids))
 }
 cat("\n")
