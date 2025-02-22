@@ -1,2 +1,2 @@
 "OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"-3" "Prefer not to answer" "-3" "Prefer not to answer"
+"-3" "Prefer not to answer" "NA" "NA"

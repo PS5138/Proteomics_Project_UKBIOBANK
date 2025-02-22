@@ -1,6 +1,6 @@
 "OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"-3" "Prefer not to answer" "-3" "Prefer not to answer"
-"-7" "None of the above" "-7" "None of the above"
+"-3" "Prefer not to answer" "-3" "NA"
+"-7" "None of the above" "-7" "Other"
 "1" "College or University degree" "1" "College or University degree"
 "2" "A levels/AS levels or equivalent" "2" "A levels/AS levels or equivalent"
 "3" "O levels/GCSEs or equivalent" "3" "O levels/GCSEs or equivalent"

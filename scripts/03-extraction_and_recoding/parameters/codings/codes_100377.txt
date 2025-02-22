@@ -1,6 +1,6 @@
 "OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"-1" "Do not know" "-1" "Do not know"
-"-3" "Prefer not to answer" "-3" "Prefer not to answer"
+"-1" "Do not know" "NA" "NA"
+"-3" "Prefer not to answer" "NA" "NA"
 "0" "Never" "0" "Never"
 "1" "Less than once a week" "1" "Less than once a week"
 "2" "Once a week" "2" "Once a week"

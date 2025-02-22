@@ -1,5 +1,5 @@
 "OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"-3" "Prefer not to answer" "-3" "Prefer not to answer"
+"-3" "Prefer not to answer" "NA" "NA"
 "0" "No" "0" "No"
 "1" "Yes" "1" "Yes"
 "2" "Not sure - had a hysterectomy" "2" "Not sure - had a hysterectomy"

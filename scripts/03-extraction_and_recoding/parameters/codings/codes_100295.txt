@@ -1,6 +1,6 @@
 "OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"-3" "Prefer not to answer" "-3" "Prefer not to answer"
-"-7" "None of the above" "-7" "None of the above"
+"-3" "Prefer not to answer" "NA" "NA"
+"-7" "None of the above" "NA" "NA"
 "1" "In paid employment or self-employed" "1" "In paid employment or self-employed"
 "2" "Retired" "2" "Retired"
 "3" "Looking after home and/or family" "3" "Looking after home and/or family"
