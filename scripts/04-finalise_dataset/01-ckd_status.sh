@@ -36,7 +36,7 @@ outcomes_path="$OUTPUT_DIR/02-outcome_definition/output_final.rds"
 cd scripts/$finalise_dataset_dir
 Rscript 01-ckd_status.R $DATA_DIR $rscript_output_dir $extracted_path $recoded_path $outcomes_path
 
-source utils/mod_folder_permissions.sh
+source ../utils/mod_folder_permissions.sh
 
 # log completion time
 echo -e "\n=========="
