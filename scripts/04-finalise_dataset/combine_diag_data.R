@@ -13,11 +13,11 @@ min_self_rep_year <- function(ukb_extracted, code, instanceList=0:3) {
   years <- sapply(instanceList, function(i) {
     # self-reported illnesses, data field 20002, data coding 6
     illness_codes <- t(apply( 
-      ukb_extracted %>% select(starts_with(paste0("self_reported_yearorted_illness.", i, "."))), 
+      ukb_extracted %>% select(starts_with(paste0("self_reported_illness.", i, "."))), 
       1, as.array)) # row = array of illness codes for each participant
     
     # year of first diagnosis, data field 20008, data coding 13
-    illness_years <- ukb_extracted %>% select(starts_with(paste0("self_reported_yearorted_illness_year.", i, ".")))
+    illness_years <- ukb_extracted %>% select(starts_with(paste0("self_reported_illness_year.", i, ".")))
     illness_years[illness_years == -1 | illness_years == -3] <- NA # remove invalid dates
     # print(paste("removed", sum(any(illness_years == -1, illness_years == -3)), "invalid years for instance", i))
     illness_years <- floor(illness_years) # remove decimal (see field 20008 notes: year 1970 is recorded as 1970.5)
