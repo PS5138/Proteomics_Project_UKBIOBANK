@@ -16,8 +16,8 @@ ckd_status <- readRDS("ckd_status_5years.rds")
 recoded <- readRDS("recoded_5years.rds")
 
 library(table1)
-sample <- ckd_status[ckd_status$inclusion_flg == TRUE]
-table1::table1(~ ., merge(sample, recoded, by.x = row.names, by.y = eid))
+table1::table1(~ ., ckd_status)
+table1::table1(~ sex.0.0 + yob.0.0 + ethnicity.0.0 + household_income.0.0 + smoking_status.0.0 + alcohol_freq.0.0 + diabetes.0.0, recoded)
 
 library(ggplot2)
 ggplot(sample, aes(x=recr_year)) + geom_bar()
