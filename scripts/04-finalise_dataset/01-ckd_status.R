@@ -1,22 +1,18 @@
 rm(list=ls())
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) == 2) {
-  data_dir <- args[1]
-  print(paste("Data directory:", data_dir))
-  output_dir <- args[2]
-  print(paste("Output directory:", output_dir))
-} else {
-  stop(paste0("Invalid number of arguments provided (", length(args),
-              ", expected 2). Please specify input and output directories."))
-}
+data_dir <- args[1]
+output_dir <- args[2]
+extracted_path <- args[3]
+recoded_path <- args[4]
+outcomes_path <- args[5]
 
-source("combine_diag_data.R") # check path 
+source("combine_diag_data.R")
 
-setwd(output_dir) # Outputs/03-extraction_and_recoding
-extracted <- readRDS("ukb_extracted.rds")
-recoded <- readRDS("ukb_recoded.rds")
-n18_outcomes <- readRDS("../02-outcome_definition/output_final.rds")
+setwd(output_dir)
+extracted <- readRDS(extracted_path)
+recoded <- readRDS(recoded_path)
+n18_outcomes <- readRDS(outcomes_path)
 
 # check valid merge: matching eids per row
 print(paste("VALID MERGE? - check matching EIDs per row:", all(rownames(extracted) == n18_outcomes$eid) && all(rownames(recoded) == n18_outcomes$eid)))
