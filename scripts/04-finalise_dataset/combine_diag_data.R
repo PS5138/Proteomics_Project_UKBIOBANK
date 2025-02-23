@@ -3,7 +3,7 @@
 # requires access to self-reported illnesses and respective diagnosis years from extraction and recoding output file, ukb_extracted.rds
 # specify condition using UKBB data coding 6
 
-libary(tidyverse)
+library(tidyverse)
 
 # search all self-reported illnesses (field 20002) for `code` 
 # return earliest reported valid year of diagnosis (field 20008)
