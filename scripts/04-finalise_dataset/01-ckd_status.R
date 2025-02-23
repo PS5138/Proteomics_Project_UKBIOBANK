@@ -52,7 +52,7 @@ ckd_status_df <- ckd_status_df %>% mutate(
 )
 
 ### inclusion/exclusion criteria for defining CKD cases
-INCIDENCE_YEAR_THRESHOLD <- 5
+INCIDENCE_YEAR_THRESHOLD <- 10
 ckd_status_df <- ckd_status_df %>% mutate(
   inclusion_flg = case_when(
     is.na(ckd_year) ~ FALSE, # exclude healthy controls
