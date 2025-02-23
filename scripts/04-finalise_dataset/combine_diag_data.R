@@ -3,12 +3,13 @@
 # requires access to self-reported illnesses and respective diagnosis years from extraction and recoding output file, ukb_extracted.rds
 # specify condition using UKBB data coding 6
 
+libary(tidyverse)
 
 # search all self-reported illnesses (field 20002) for `code` 
 # return earliest reported valid year of diagnosis (field 20008)
 # return NA if participant has never reported this illness ("healthy") 
 # or if illness was reported with missing/invalid dates
-min_self_reported_year_year <- function(ukb_extracted, code, instanceList=0:3) {
+min_self_rep_year <- function(ukb_extracted, code, instanceList=0:3) {
   years <- sapply(instanceList, function(i) {
     # self-reported illnesses, data field 20002, data coding 6
     illness_codes <- t(apply( 
