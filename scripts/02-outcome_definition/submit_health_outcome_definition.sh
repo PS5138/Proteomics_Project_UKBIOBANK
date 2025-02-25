@@ -2,6 +2,13 @@
 #PBS -l select=1:ncpus=1:mem=50gb
 #PBS -N definition
 
+if [ -z "$outcome" ]; then
+    echo "No outcome specified, defaulting to CKD"
+    outcome="CKD"
+else 
+    echo "Extracting outcome: $outcome"
+fi
+
 # change directory to repo folder
 cd $PBS_O_WORKDIR 
 while [[ $PWD != '/' && ${PWD##*/} != 'translational-data-science-2024-2025-Group12' ]]
@@ -24,13 +31,13 @@ outcome_def_dir="02-outcome_definition"
 cd scripts/$outcome_def_dir
 
 # clean output directory 
-rscript_output_dir="$OUTPUT_DIR/$outcome_def_dir"
+rscript_output_dir="$OUTPUT_DIR/$outcome_def_dir/$outcome"
 echo "Create directory at $rscript_output_dir"
 rm -rf $rscript_output_dir
 mkdir -p $rscript_output_dir
 
 # define paths to input files
-def_path="$PWD/definitions/CKD/"
+def_path="$PWD/definitions/$outcome/"
 app_data_path=$UKB_PATH
 hes_main_path="$UKB_DATA_DIR/hesin.txt"
 hes_diag_path="$UKB_DATA_DIR/hesin_diag.txt"
