@@ -16,7 +16,7 @@ do
     if [ ! -d definitions/$condition ]; then # check if definition exists for condition
         echo "ERROR: no definition found for $condition, skipping"
     else 
-        qsub_resp="$(qsub -v outcome=$condition submit_health_outcome_definition.sh)" 
+        qsub_resp="$(qsub -N definition_$condition -v outcome=$condition submit_health_outcome_definition.sh)" 
         
         job_id=${qsub_resp%".pbs"} # extract job id 
 
