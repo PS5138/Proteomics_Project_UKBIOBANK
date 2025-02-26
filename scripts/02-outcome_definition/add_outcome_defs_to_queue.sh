@@ -2,7 +2,7 @@
 
 cd "$(dirname "$0")" # change directory to 02-outcome_definition
 
-if [ $# > 0 ]; then 
+if (( $# > 0 )); then 
     condition_list=$@
     echo "Adding outcome_definition jobs to queue for $# specified conditions"
 else
@@ -13,7 +13,7 @@ fi
 
 for condition in $condition_list;
 do
-    if [ ! -f definitions/$condition ]; then # check if definition exists for condition
+    if [ ! -d definitions/$condition ]; then # check if definition exists for condition
         echo "ERROR: no definition found for $condition, skipping"
     else 
         qsub_resp="$(qsub -v outcome=$condition submit_health_outcome_definition.sh)" 
