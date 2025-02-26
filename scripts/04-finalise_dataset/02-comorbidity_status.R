@@ -19,7 +19,9 @@ extracted <- readRDS(extracted_path)
 comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
 
 comorbs_df <- data.frame(row.names = rownames(extracted))
-for (comorb in comorb_list) {
+pb <- utils::txtProgressBar(style = 3)
+for (idx in length(comorb_list)) {
+    comorb <- comorb_list[idx]
     if (comorb == "CKD") next # skip CKD
 
     # get self-reported field codingName and codes
@@ -37,6 +39,7 @@ for (comorb in comorb_list) {
     }
 
     # get date of diagnosis identified by ICD10 codes in hospital records
+    print(paste(comorb, "- getting HES ICD10 outcomes"))
     hes_outcomes <- readRDS(file.path(hes_outcomes_dir, comorb, "output_final.rds"))
     hes_year <- year(hes_outcomes$date_diagnosis)
 
@@ -44,8 +47,11 @@ for (comorb in comorb_list) {
     recr_year <- year(hes_outcomes$date_recr)
 
     # get min and update df
+    print(paste(comorb, "- combining data to get diagnosis year, data source, and case status"))
     diag <- diag_info(self_reported_year, hes_year, recr_year, comorb)
     comorbs_df <- cbind(comorbs_df, diag)
+    
+    utils::setTxtProgressBar(pb, paste0(idx, "/", length(comorb_list), " ", comorb))
 }
 
 print("=======")
