@@ -20,7 +20,8 @@ comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
 
 comorbs_df <- data.frame(row.names = rownames(extracted))
 pb <- utils::txtProgressBar(style = 3)
-for (idx in length(comorb_list)) {
+for (idx in 1:length(comorb_list)) {
+    utils::setTxtProgressBar(pb, paste0(idx, "/", length(comorb_list), " ", comorb))
     comorb <- comorb_list[idx]
     if (comorb == "CKD") next # skip CKD
 
@@ -51,7 +52,6 @@ for (idx in length(comorb_list)) {
     diag <- diag_info(self_reported_year, hes_year, recr_year, comorb)
     comorbs_df <- cbind(comorbs_df, diag)
     
-    utils::setTxtProgressBar(pb, paste0(idx, "/", length(comorb_list), " ", comorb))
 }
 
 print("=======")
