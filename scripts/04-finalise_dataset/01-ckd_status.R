@@ -7,8 +7,6 @@ extracted_path <- args[3]
 recoded_path <- args[4]
 outcomes_path <- args[5]
 
-source("combine_diag_data.R")
-
 setwd(output_dir)
 extracted <- readRDS(extracted_path)
 recoded <- readRDS(recoded_path)
