@@ -58,9 +58,10 @@ saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
 sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$inclusion_flg == TRUE,]), rownames(proteomics))
 print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2023
+saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save subset of protein data for included sample
-saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_scaled_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save subset of recoded covars data for included sample
 saveRDS(recoded[sample_eids,], file.path(data_dir, paste0("recoded_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
