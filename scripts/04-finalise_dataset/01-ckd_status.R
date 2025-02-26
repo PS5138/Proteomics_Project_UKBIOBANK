@@ -7,6 +7,8 @@ extracted_path <- args[3]
 recoded_path <- args[4]
 outcomes_path <- args[5]
 
+source("constants.R")
+
 setwd(output_dir)
 extracted <- readRDS(extracted_path)
 recoded <- readRDS(recoded_path)
@@ -39,7 +41,6 @@ ckd_status_df <- ckd_status_df %>% mutate(
 print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_year)), "HES ICD10 diagnoses")) # 24986 
 
 ### inclusion/exclusion criteria for defining CKD cases
-INCIDENCE_YEAR_THRESHOLD <- 10
 ckd_status_df <- ckd_status_df %>% mutate(
   inclusion_flg = case_when(
     is.na(ckd_year) ~ FALSE, # exclude healthy controls
