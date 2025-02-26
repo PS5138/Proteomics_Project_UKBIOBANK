@@ -31,7 +31,7 @@ mkdir -p $rscript_output_dir
 # run script
 extracted_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_extracted.rds"
 recoded_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_recoded.rds"
-outcomes_path="$OUTPUT_DIR/02-outcome_definition/output_final.rds"
+outcomes_path="$OUTPUT_DIR/02-outcome_definition/CKD/output_final.rds"
 
 cd scripts/$finalise_dataset_dir
 Rscript 01-ckd_status.R $DATA_DIR $rscript_output_dir $extracted_path $recoded_path $outcomes_path
