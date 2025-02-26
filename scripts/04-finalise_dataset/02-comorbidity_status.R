@@ -1,7 +1,59 @@
-### define comorbidity status
+rm(list=ls())
 
-# parallelise
+args <- commandArgs(trailingOnly = TRUE)
+data_dir <- args[1]
+output_dir <- args[2]
+extracted_path <- args[3]
+def_dir <- args[4]
+hes_outcomes_dir <- args[5]
 
-# from self-reported illnesses, get 1/0 comorbidities
-# get self-reported diag dates
-# filter comorbidity status
+
+source("combine_diag_data.R")
+source("constants.R")
+
+setwd(output_dir)
+
+library(tidyverse)
+
+extracted <- readRDS(extracted_path)
+comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
+
+comorbs_df <- data.frame()
+for (comorb in comorb_list) {
+    if (comorb == "CKD") next # skip CKD
+
+    # get self-reported field codingName and codes
+    comorb_def_dir <- file.path(def_dir, comorb)
+    filename <- list.files(path = comorb_def_dir, pattern = "self_reported_")
+    if (length(filename) > 0) {
+        filename <- filename[1]
+        field_name <- gsub(".txt", "", filename)
+        codes <- read_lines(file=file.path(comorb_def_dir, filename), skip=1)
+        print(paste(comorb, "- getting", field_name, ":", paste(codes, collapse=', ')))
+        self_reported_year <- min_self_rep_year(extracted, field_name, codes)
+    } else {
+        print(paste(comorb, "- no self-reported data, skipping"))
+        self_reported_year <- NA
+    }
+
+    # get date of diagnosis identified by ICD10 codes in hospital records
+    hes_outcomes <- readRDS(file.path(hes_outcomes_dir, comorb, "output_final.rds"))
+    hes_year <- year(hes_outcomes$date_diagnosis)
+
+    # get date of recruitment
+    recr_year <- year(hes_outcomes$date_recr)
+
+    # get min and update df
+    diag <- diag_info(self_reported_year, hes_year, recr_year, comorb)
+    comorbs_df <- cbind(comorbs_df, diag)
+}
+rownames(comorbs_df) <- rownames(extracted)
+print("=======")
+print(summary(comorbs_df))
+
+# save full comorbs dataset
+saveRDS(comorbs_df, file.path(data_dir, paste0("comorbidities_full_ukbb.rds")))
+
+# save comorbs subset for sample
+sample_eids <- readRDS(file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+saveRDS(comorbs_df[sample_eids,], file.path(data_dir, paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
