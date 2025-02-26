@@ -9,9 +9,9 @@ library(data.table)
 library(openxlsx)
 
 # Loading outputs from previous steps
+choices <- read.xlsx(file.path(extraction_recoding_dir, "parameters/parameters.xlsx"))
 setwd(output_dir)
 mydata <- readRDS("ukb_recoded.rds")
-choices <- read.xlsx(file.path(extraction_recoding_dir, "parameters/parameters.xlsx"))
 
 # Identifying variables with multiple arrays
 multiple_arrays_id <- grep(",", choices$ArrayList)
