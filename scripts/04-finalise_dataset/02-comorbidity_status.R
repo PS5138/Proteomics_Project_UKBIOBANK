@@ -18,7 +18,7 @@ library(tidyverse)
 extracted <- readRDS(extracted_path)
 comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
 
-comorbs_df <- data.frame()
+comorbs_df <- data.frame(row.names = rownames(extracted))
 for (comorb in comorb_list) {
     if (comorb == "CKD") next # skip CKD
 
@@ -47,7 +47,7 @@ for (comorb in comorb_list) {
     diag <- diag_info(self_reported_year, hes_year, recr_year, comorb)
     comorbs_df <- cbind(comorbs_df, diag)
 }
-rownames(comorbs_df) <- rownames(extracted)
+
 print("=======")
 print(summary(comorbs_df))
 
