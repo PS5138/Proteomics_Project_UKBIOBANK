@@ -1,21 +1,25 @@
+# for comorbidities in outcome_definition/definitions,
+# - date of diagnosis
+# - source of data (HES/self-report)
+# - case status: TRUE if prevalent / incident within INCIDENCE_YEAR_THRESHOLD
+
 rm(list=ls())
 
 args <- commandArgs(trailingOnly = TRUE)
 data_dir <- args[1]
 output_dir <- args[2]
-extracted_path <- args[3]
-def_dir <- args[4]
-hes_outcomes_dir <- args[5]
+def_dir <- args[3]
+hes_outcomes_dir <- args[4]
 
 
-source("combine_diag_data.R")
-source("constants.R")
+source("scripts/combine_diag_data.R")
+source("parameters/constants.R")
 
 setwd(output_dir)
 
 library(tidyverse)
 
-extracted <- readRDS(extracted_path)
+extracted <- readRDS("ukb_extracted.rds")
 comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
 
 comorbs_df <- data.frame(row.names = rownames(extracted))
@@ -55,8 +59,4 @@ print("=======")
 print(summary(comorbs_df))
 
 # save full comorbs dataset
-saveRDS(comorbs_df, "comorbidities_full_ukbb.rds")
-
-# save comorbs subset for sample
-sample_eids <- readRDS(file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-saveRDS(comorbs_df[sample_eids,], paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+saveRDS(comorbs_df, "comorbidities_full_ukb.rds")

@@ -21,21 +21,17 @@ module load anaconda3/personal
 source activate tdsgrp12
 
 # define input file paths
-finalise_dataset_dir="04-finalise_dataset"
+extraction_recoding_dir="03-extraction_and_recoding"
 
 # clean output directory 
-rscript_output_dir="$OUTPUT_DIR/$finalise_dataset_dir"
-rm -rf $rscript_output_dir
-mkdir -p $rscript_output_dir
+rscript_output_dir="$OUTPUT_DIR/$extraction_recoding_dir"
 
 # run script
-extracted_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_extracted.rds"
-recoded_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_recoded.rds"
 def_dir="$PWD/scripts/02-outcome_definition/definitions"
 hes_outcomes_dir="$OUTPUT_DIR/02-outcome_definition"
 
-cd scripts/$finalise_dataset_dir
-Rscript 02-comorbidity_status.R $DATA_DIR $rscript_output_dir $extracted_path $def_dir $hes_outcomes_dir
+cd scripts/$extraction_recoding_dir
+Rscript scripts/04-comorbidity_status.R $DATA_DIR $rscript_output_dir $def_dir $hes_outcomes_dir
 
 source ../utils/mod_folder_permissions.sh
 
