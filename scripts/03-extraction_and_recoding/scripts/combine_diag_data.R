@@ -82,7 +82,7 @@ diag_info = function(self_rep, hes, recr, disease_name="diagnosis") {
     status = (year < recr_year | year - recr_year <= INCIDENCE_YEAR_THRESHOLD), # case status = TRUE if prevalent or incident within 10 years
   )
   
-  res <- data.frame(as.numeric(df$year), as.factor(df$source), as.factor(df$status))
+  res <- data.frame(year=as.numeric(df$year), source=as.factor(df$source), status=as.factor(df$status))
   colnames(res) <- sapply(colnames(res), function(col) paste0(disease_name, "_", col))
   return(res)
 }

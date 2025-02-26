@@ -59,4 +59,4 @@ print("=======")
 print(summary(comorbs_df))
 
 # save full comorbs dataset
-saveRDS(comorbs_df, "comorbidities_full_ukb.rds")
+saveRDS(comorbs_df, "ukb_comorbidities.rds")
