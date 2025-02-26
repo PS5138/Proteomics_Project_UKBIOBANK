@@ -52,8 +52,8 @@ print("=======")
 print(summary(comorbs_df))
 
 # save full comorbs dataset
-saveRDS(comorbs_df, file.path(data_dir, paste0("comorbidities_full_ukbb.rds")))
+saveRDS(comorbs_df, "comorbidities_full_ukbb.rds")
 
 # save comorbs subset for sample
 sample_eids <- readRDS(file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-saveRDS(comorbs_df[sample_eids,], file.path(data_dir, paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+saveRDS(comorbs_df[sample_eids,], paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
