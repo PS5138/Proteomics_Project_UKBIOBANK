@@ -19,10 +19,7 @@ extracted <- readRDS(extracted_path)
 comorb_list <- list.dirs(path = def_dir, full.names = FALSE, recursive = FALSE)
 
 comorbs_df <- data.frame(row.names = rownames(extracted))
-pb <- utils::txtProgressBar(style = 3)
-for (idx in 1:length(comorb_list)) {
-    utils::setTxtProgressBar(pb, paste0(idx, "/", length(comorb_list), " ", comorb))
-    comorb <- comorb_list[idx]
+for (comorb in comorb_list) {
     if (comorb == "CKD") next # skip CKD
 
     # get self-reported field codingName and codes
