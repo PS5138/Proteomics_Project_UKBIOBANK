@@ -1,12 +1,17 @@
 # Recoding across variables with multiple arrays (multiple choice answers or repeated measurements)
 # Required inputs: outputs from 3-recode_variables.R
 
+args <- commandArgs(trailingOnly = TRUE)
+extraction_recoding_dir <- as.character(args[1])
+output_dir <- as.character(args[2])
+
 library(data.table)
 library(openxlsx)
 
 # Loading outputs from previous steps
-mydata <- readRDS("../outputs/ukb_recoded.rds")
-choices <- read.xlsx("../parameters/parameters.xlsx")
+setwd(output_dir)
+mydata <- readRDS("ukb_recoded.rds")
+choices <- read.xlsx(file.path(extraction_recoding_dir, "parameters/parameters.xlsx"))
 
 # Identifying variables with multiple arrays
 multiple_arrays_id <- grep(",", choices$ArrayList)
@@ -96,4 +101,4 @@ data_recoded=cbind(data_recoded, mydata[,grep("_continuous", colnames(mydata)), 
 mydata=data_recoded
 
 # Saving extracted dataset
-saveRDS(mydata, "../outputs/ukb_final.rds")
+saveRDS(mydata, "ukb_aggregated.rds")
