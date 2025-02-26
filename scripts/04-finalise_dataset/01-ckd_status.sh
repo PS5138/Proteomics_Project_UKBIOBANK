@@ -1,4 +1,4 @@
-#PBS -l walltime=5:00:00
+#PBS -l walltime=1:00:00
 #PBS -l select=1:ncpus=1:mem=50gb
 #PBS -N ckd_status
 
@@ -29,12 +29,11 @@ rm -rf $rscript_output_dir
 mkdir -p $rscript_output_dir
 
 # run script
-extracted_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_extracted.rds"
-recoded_path="$OUTPUT_DIR/03-extraction_and_recoding/ukb_recoded.rds"
-outcomes_path="$OUTPUT_DIR/02-outcome_definition/CKD/output_final.rds"
+ext_rec_output_dir="$OUTPUT_DIR/03-extraction_and_recoding"
+ckd_outcomes_path="$OUTPUT_DIR/02-outcome_definition/CKD/output_final.rds"
 
 cd scripts/$finalise_dataset_dir
-Rscript 01-ckd_status.R $DATA_DIR $rscript_output_dir $extracted_path $recoded_path $outcomes_path
+Rscript 01-ckd_status.R $DATA_DIR $rscript_output_dir $ext_rec_output_dir $ckd_outcomes_path
 
 source ../utils/mod_folder_permissions.sh
 

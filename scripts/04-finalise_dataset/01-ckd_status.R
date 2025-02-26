@@ -1,18 +1,19 @@
+# filter participants by inclusion/exclusion criteria
+
 rm(list=ls())
 
 args <- commandArgs(trailingOnly = TRUE)
 data_dir <- args[1]
 output_dir <- args[2]
-extracted_path <- args[3]
-recoded_path <- args[4]
-outcomes_path <- args[5]
+ext_rec_output_dir <- args[3]
+ckd_outcomes_path <- args[4]
 
 source("constants.R")
 
 setwd(output_dir)
-extracted <- readRDS(extracted_path)
-recoded <- readRDS(recoded_path)
-n18_outcomes <- readRDS(outcomes_path)
+extracted <- readRDS(file.path(ext_rec_output_dir, "ukb_extracted.rds"))
+recoded <- readRDS(file.path(ext_rec_output_dir, "ukb_recoded.rds"))
+n18_outcomes <- readRDS(ckd_outcomes_path)
 
 # check valid merge: matching eids per row
 print(paste("VALID MERGE? - check matching EIDs per row:", all(rownames(extracted) == n18_outcomes$eid) && all(rownames(recoded) == n18_outcomes$eid)))
@@ -24,7 +25,7 @@ ckd_status_df <- data.frame(
   death_year = year(n18_outcomes$date_death), 
   ckd_year = year(n18_outcomes$date_diagnosis), 
   esrd_year = year(extracted$esrd_date.0.0),
-  esrd_source = if_else(is.na(recoded$esrd_source.0.0), NA, paste0("UKBB_", recoded$esrd_source.0.0))
+  esrd_source = if_else(is.na(recoded$esrd_source), NA, paste0("UKBB_", recoded$esrd_source))
 ) 
 rownames(ckd_status_df) <- n18_outcomes$eid
 
@@ -42,7 +43,7 @@ print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_year)), "HES ICD10 diagnos
 
 ### inclusion/exclusion criteria for defining CKD cases
 ckd_status_df <- ckd_status_df %>% mutate(
-  inclusion_flg = case_when(
+  eligible_flg = case_when(
     is.na(ckd_year) ~ FALSE, # exclude healthy controls
     ckd_year <= recr_year ~ FALSE, # exclude prevalent cases at recruitment
     ckd_year - recr_year > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
@@ -51,23 +52,20 @@ ckd_status_df <- ckd_status_df %>% mutate(
     .default = TRUE
   )
 )
-print(paste("Identified", sum(ckd_status_df$inclusion_flg == TRUE), "CKD cases based on inclusion criteria")) # 13989
-# save recr/death/ckd year and sample inclusion status
-saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+print(paste("Identified", sum(ckd_status_df$eligible_flg == TRUE), "CKD cases based on inclusion criteria")) # 13989
 
 ### restrict sample based on proteomics availability 
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
-sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$inclusion_flg == TRUE,]), rownames(proteomics))
+sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
 print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2023
 saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
+# save recr/death/ckd year and sample inclusion status
+ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
+saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+
 # save subset of protein data for included sample
 saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-
-# save subset of recoded covars data for included sample
-saveRDS(recoded[sample_eids,], file.path(data_dir, paste0("recoded_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-
-
 
 
 
@@ -75,7 +73,7 @@ saveRDS(recoded[sample_eids,], file.path(data_dir, paste0("recoded_", INCIDENCE_
 ### inclusion/exclusion criteria for defining CKD cases
 # test_thresholds <- sapply (0:20, function(INCIDENCE_YEAR_THRESHOLD) {
 #   ckd_status_df <- ckd_status_df %>% mutate(
-#     inclusion_flg = case_when(
+#     eligible_flg = case_when(
 #       is.na(ckd_year) ~ FALSE, # exclude healthy controls
 #       ckd_year <= recr_year ~ FALSE, # exclude prevalent cases at recruitment
 #       ckd_year - recr_year > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
@@ -84,8 +82,8 @@ saveRDS(recoded[sample_eids,], file.path(data_dir, paste0("recoded_", INCIDENCE_
 #       .default = TRUE
 #     )
 #   )
-#   incl_count <- sum(ckd_status_df$inclusion_flg == TRUE)
-#   sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$inclusion_flg == TRUE,]), rownames(proteomics))
+#   incl_count <- sum(ckd_status_df$eligible_flg == TRUE)
+#   sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
 #   sample_size <- length(sample_eids)
 #   return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
 # })
