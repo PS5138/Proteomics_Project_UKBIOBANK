@@ -29,7 +29,7 @@ for (comorb in comorb_list) {
         filename <- filename[1]
         field_name <- gsub(".txt", "", filename)
         codes <- read_lines(file=file.path(comorb_def_dir, filename), skip=1)
-        print(paste(comorb, "- getting", field_name, ":", paste(codes, collapse=', ')))
+        print(paste(comorb, "- getting", field_name, "with codes:", paste(codes, collapse=', ')))
         self_reported_year <- min_self_rep_year(extracted, field_name, codes)
     } else {
         print(paste(comorb, "- no self-reported data, skipping"))
