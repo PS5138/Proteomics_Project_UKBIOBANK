@@ -8,11 +8,12 @@ if (( $# > 0 )); then
 else
     # if no condition specified, by default queue all conditions in definitions folder
     condition_list=$(cd definitions; ls -d */)
-    echo "Adding outcome_definition jobs to queue for all $# defined conditions"
+    echo "Adding outcome_definition jobs to queue for all defined conditions"
 fi
 
 for condition in $condition_list;
 do
+    condition=$(echo "$condition" | sed 's:/*$::') # remove any trailing slash
     if [ ! -d definitions/$condition ]; then # check if definition exists for condition
         echo "ERROR: no definition found for $condition, skipping"
     else 
