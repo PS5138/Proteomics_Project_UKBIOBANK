@@ -11,12 +11,11 @@ ckd_outcomes_path <- args[4]
 source("constants.R")
 
 setwd(output_dir)
-extracted <- readRDS(file.path(ext_rec_output_dir, "ukb_extracted.rds"))
-recoded <- readRDS(file.path(ext_rec_output_dir, "ukb_recoded.rds"))
+covars <- readRDS(file.path(ext_rec_output_dir, "ukb_covars_final.rds"))
 n18_outcomes <- readRDS(ckd_outcomes_path)
 
 # check valid merge: matching eids per row
-print(paste("VALID MERGE? - check matching EIDs per row:", all(rownames(extracted) == n18_outcomes$eid) && all(rownames(recoded) == n18_outcomes$eid)))
+print(paste("VALID MERGE? - check matching EIDs per row:", all(rownames(covars) == n18_outcomes$eid)))
 
 library(tidyverse)
 
@@ -24,8 +23,8 @@ ckd_status_df <- data.frame(
   recr_year = year(n18_outcomes$date_recr),
   death_year = year(n18_outcomes$date_death), 
   ckd_year = year(n18_outcomes$date_diagnosis), 
-  esrd_year = year(extracted$esrd_date.0.0),
-  esrd_source = if_else(is.na(recoded$esrd_source), NA, paste0("UKBB_", recoded$esrd_source))
+  esrd_year = year(covars$esrd_date),
+  esrd_source = if_else(is.na(covars$esrd_source), NA, paste0("UKBB_", covars$esrd_source))
 ) 
 rownames(ckd_status_df) <- n18_outcomes$eid
 
