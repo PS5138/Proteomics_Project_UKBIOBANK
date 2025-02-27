@@ -16,8 +16,10 @@ names(keep_col_mask) <- colnames(recoded)
 
 ### handle columns of 100% NA values
 # error in recoding process - recover data from ukb_extracted
-extracted <- readRDS("ukb_extracted.rds")
+print("Checking for empty columns (fully NA) in ukb_recoded")
 all_na_mask_recoded <- apply(recoded, 2, function(x) sum(!is.na(x)) == 0)
+print("Checking ukb_extracted for potential recovery")
+extracted <- readRDS("ukb_extracted.rds")
 all_na_mask_extracted <- apply(extracted, 2, function(x) sum(!is.na(x)) == 0)
 
 for (col in colnames(recoded)[all_na_mask_recoded & !all_na_mask_extracted]) {
