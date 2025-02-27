@@ -12,7 +12,7 @@ def_dir <- args[3]
 hes_outcomes_dir <- args[4]
 
 
-source("scripts/combine_diag_data.R")
+source("scripts/comorb_diag_functions.R")
 source("parameters/constants.R")
 
 setwd(output_dir)
