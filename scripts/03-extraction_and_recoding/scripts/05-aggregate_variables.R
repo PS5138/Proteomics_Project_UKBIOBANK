@@ -27,6 +27,15 @@ for (col in colnames(recoded)[all_na_mask_recoded & !all_na_mask_extracted]) {
   print(paste("Recovering", col, "from ukb_extracted"))
   recoded[,col] <- extracted[,col]
   # TODO may need to manually add factor labels
+  # self-report illness/cancer years, IMT, esrd_date
+  # moderate_activity.0.0
+  # vigorous_activity.0.0
+  # sleep_dur.0.0
+  # smoking_home.0.0
+  # smoking_outside.0.0
+  # num_live_births.0.0
+  # num_stillbirths.0.0
+  # num_miscarriages.0.0
 }
 
 # QC drop columns with no valid data extracted (100% NAs)
@@ -105,11 +114,14 @@ keep_col_mask <- drop_col(keep_col_mask, "bp_systolic.")
 # mean_IMT_240	Mean carotid IMT (intima-medial thickness) at 240 degrees 	micrometres	2,3	Mean carotid IMT (intima-medial thickness) at 240 degrees  (micrometres)	0
 # max_IMT_240	Maximum carotid IMT (intima-medial thickness) at 240 degrees 	micrometres	2,3	Maximum carotid IMT (intima-medial thickness) at 240 degrees  (micrometres)	0
 
-
-# remove instance/array indices from remaining column names
+### clean up 
+print("Cleaning up and saving final dataset")
+# drop columns that have been aggregated
 unchanged_cols <- recoded[,keep_col_mask]
-# colnames(unchanged_cols) <- gsub(".*.*", "", colnames(unchanged_cols)) TODO uncomment
+# combine all columns
+final <- cbind(aggregated, unchanged_cols)
+# remove instance/array indices from remaining column names
+# colnames(df) <- gsub(".[0-9]+.[0-9]+$", "", colnames(df)) # TODO uncomment when all duplicates resolved
 
 # save final covars dataset
-final <- cbind(aggregated, unchanged_cols)
 saveRDS(final, "ukb_covars_final.rds")
