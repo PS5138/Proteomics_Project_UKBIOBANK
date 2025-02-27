@@ -1,9 +1,9 @@
 get_mean <- function(recoded, colname_prefix) {
-    return(apply(recoded %>% select(starts_with(colname_prefix)), 1, 
+    return(apply(recoded[,startsWith(colnames(recoded), colname_prefix)], 1, 
         function(x) if_else(
-        sum(!is.na(x)) == 0, 
-        NA, 
-        min(x, rm.na = TRUE)
+            sum(!is.na(x)) == 0, 
+            NA, 
+            mean(x, rm.na = TRUE)
         )
     ))
 }
