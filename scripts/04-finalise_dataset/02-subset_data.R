@@ -19,6 +19,7 @@ print("Copied sample_eids to final_dataset/")
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
 scaled_proteomics_subset <- scale(proteomics[sample_eids,], center = TRUE, scale = TRUE) # mean 0, sd 1
 saveRDS(scaled_proteomics_subset, paste0("proteins_scaled_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+saveRDS(attributes(scaled_proteomics_subset), paste0("scaling_params.rds"))
 print(paste("Scaled and saved proteomics to final_dataset/ -> final dims:", paste(dim(scaled_proteomics_subset), collapse = ", ")))
 
 covars <- readRDS(file.path(ext_rec_output_dir, "ukb_covars_final.rds"))
