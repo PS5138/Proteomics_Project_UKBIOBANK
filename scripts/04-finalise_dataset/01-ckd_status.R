@@ -84,27 +84,29 @@ sink(NULL)
 
 ### Comparing different incidence year threshold cutoffs
 ### inclusion/exclusion criteria for defining CKD cases
-# test_thresholds <- sapply (0:20, function(INCIDENCE_YEAR_THRESHOLD) {
-#   ckd_status_df <- ckd_status_df %>% mutate(
-#     eligible_flg = case_when(
-#       is.na(ckd_date) ~ FALSE, # exclude healthy controls
-#       ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
-#       (ckd_date - recr_date) / 365.25  > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
-#       !is.na(esrd_date) & esrd_date < recr_date ~ FALSE, # exclude prevalent ESRD cases at recruitment
-#       !is.na(esrd_date) & esrd_date < ckd_date ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
-#       .default = TRUE
-#     )
-#   )
-#   incl_count <- sum(ckd_status_df$eligible_flg == TRUE)
-#   sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
-#   sample_size <- length(sample_eids)
-#   return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
-# })
-# test_thresholds <- data.frame(t(test_thresholds))
-# colnames(test_thresholds) <- c("threshold", "incident_ckd", "sample_size")
-# ggplot(test_thresholds, aes(x = threshold, y = sample_size, label = sample_size)) + geom_point() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + ggtitle("Incidence year threshold vs final sample size")
-# ggsave(file.path(output_dir, "threshold_v_sample_size.png"))
-# ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, colour = as.factor(name), y = value, label = value)) + geom_point() + geom_line() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
-# ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_lineplot.png"))
-# ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, fill = as.factor(name), y = value, label = value)) + geom_bar(stat = "identity") + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
-# ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_barplot.png"))
+test_thresholds <- sapply (0:20, function(INCIDENCE_YEAR_THRESHOLD) {
+  ckd_status_df <- ckd_status_df %>% mutate(
+    ckd_flg = !is.na(ckd_date),
+    eligible_flg = case_when(
+      is.na(ckd_date) ~ FALSE, # exclude healthy controls
+      ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
+      year(ckd_date) - year(recr_date)  > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
+      esrd_date == "1900-01-01" ~ FALSE, # has ESRD, but date is unknown (field 42026, coding 272)
+      !is.na(esrd_date) & esrd_date < recr_date ~ FALSE, # exclude prevalent ESRD cases at recruitment
+      !is.na(esrd_date) & esrd_date < ckd_date ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
+      .default = TRUE
+    )
+  )
+  incl_count <- sum(ckd_status_df$eligible_flg == TRUE)
+  sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
+  sample_size <- length(sample_eids)
+  return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
+})
+test_thresholds <- data.frame(t(test_thresholds))
+colnames(test_thresholds) <- c("threshold", "incident_ckd", "sample_size")
+ggplot(test_thresholds, aes(x = threshold, y = sample_size, label = sample_size)) + geom_point() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + ggtitle("Incidence year threshold vs final sample size")
+ggsave(file.path(output_dir, "threshold_v_sample_size.png"))
+ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, colour = as.factor(name), y = value, label = value)) + geom_point() + geom_line() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
+ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_lineplot.png"))
+ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, fill = as.factor(name), y = value, label = value)) + geom_bar(stat = "identity") + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
+ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_barplot.png"))
