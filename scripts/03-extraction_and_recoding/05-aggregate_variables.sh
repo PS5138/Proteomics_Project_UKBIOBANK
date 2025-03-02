@@ -1,4 +1,4 @@
-#PBS -l walltime=5:00:00
+#PBS -l walltime=2:00:00
 #PBS -l select=1:ncpus=1:mem=50gb
 #PBS -N aggregate
 

@@ -273,7 +273,7 @@ unchanged_cols <- recoded[,keep_col_mask]
 # combine all columns
 final <- cbind(aggregated, unchanged_cols)
 # remove instance/array indices from remaining column names
-colnames(df) <- gsub(".[0-9]+.[0-9]+$", "", colnames(df)) 
+colnames(final) <- gsub(".[0-9]+.[0-9]+$", "", colnames(final)) 
 
 # save final covars dataset
 saveRDS(final, "ukb_covars_final.rds")
