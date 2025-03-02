@@ -46,6 +46,7 @@ ckd_status_df <- ckd_status_df %>% mutate(
     is.na(ckd_date) ~ FALSE, # exclude healthy controls
     ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
     year(ckd_date) - year(recr_date)  > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
+    esrd_date == "1900-01-01" ~ FALSE, # has ESRD, but date is unknown (field 42026, coding 272)
     !is.na(esrd_date) & esrd_date < recr_date ~ FALSE, # exclude prevalent ESRD cases at recruitment
     !is.na(esrd_date) & esrd_date < ckd_date ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
     .default = TRUE
