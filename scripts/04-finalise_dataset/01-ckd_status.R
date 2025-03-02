@@ -64,6 +64,7 @@ saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_
 ### Table1 - selection bias checks 
 print("Creating Table1s")
 library(table1)
+library(knitr)
 ckd_status_df <- ckd_status_df %>% mutate(
   subset = case_when(
     ckd_flg == FALSE ~ "No CKD diagnosis",
