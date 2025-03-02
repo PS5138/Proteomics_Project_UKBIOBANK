@@ -39,13 +39,13 @@ for (col in colnames(recoded)[all_na_mask_recoded & !all_na_mask_extracted]) {
       .default = extracted[,col]
     ),
     # field 20008/20006, coding 13
-    col.startsWith("self_reported_illness_year.") | col.startsWith("self_reported_cancer_year.") ~ case_when(
+    startsWith(col, "self_reported_illness_year.") | startsWith(col, "self_reported_cancer_year.") ~ case_when(
       extracted[,col] == -1 ~ NA, # date uncertain or unknown
       extracted[,col] == -3 ~ NA, # prefer not to answer
       .default = extracted[,col]
     ),
     # field 22671/22672/22674/22675/22677/22678/22680/22681, coding 13
-    col.startsWith("mean_IMT_") | col.startsWith("max_IMT_") ~ case_when(
+    startsWith(col, "mean_IMT_") | startsWith(col, "max_IMT_") ~ case_when(
       extracted[,col] == 0 ~ NA, # measure invalid
       .default = extracted[,col]
     ),
@@ -73,11 +73,11 @@ print("Removing self_reported_* columns (already aggregated in comorbidities.R)"
 # ICD10 codes recoded for data coding 19
 print("Aggregating causes of death")
 death_pri <- t(apply( 
-    recoded %>% select(starts_with("death_cause_primary.")), 
+    recoded[,startsWith(colnames(recoded), "death_cause_primary.")], 
     1, as.array
   )) # row = array of ICD10 codes for each participant
 death_sec <- t(apply( 
-    recoded %>% select(starts_with("death_cause_secondary.")), 
+    recoded[,startsWith(colnames(recoded), "death_cause_secondary.")], 
     1, as.array
   )) # row = array of ICD10 codes for each participant
 # flag if cause of death is N18
