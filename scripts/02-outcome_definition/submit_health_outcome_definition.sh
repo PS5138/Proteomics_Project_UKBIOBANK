@@ -19,6 +19,8 @@ done
 # print job info 
 echo "Running $PBS_JOBNAME from $PWD"
 echo "Current branch: $(git branch --show-current)"
+echo "Latest commit: $(git rev-parse --short HEAD)"
+(git diff-index --quiet HEAD -- && echo "No untracked changes") || echo "UNTRACKED CHANGES"
 
 # load path constants
 source config/hpc_paths.sh 
