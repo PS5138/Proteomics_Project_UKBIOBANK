@@ -65,9 +65,9 @@ saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_
 library(table1)
 ckd_status_df$subset <- ckd_status_df %>% mutate(subset = case_when(
   ckd_flg == FALSE ~ "No CKD diagnosis",
-  inclusion_flg == FALSE ~ "Excluded based on CKD/ESRD diagnosis date",
-  final_sample == FALSE ~ "Eligible but no proteomics data",
-  final_sample == TRUE ~ "Included in final sample",
+  eligible_flg == FALSE ~ "Excluded based on CKD/ESRD diagnosis date",
+  final_sample_flg == FALSE ~ "Eligible but no proteomics data",
+  final_sample_flg == TRUE ~ "Included in final sample",
 ))
 ckd_status_df$subset <- factor(ckd_status_df$subset, levels = c("No CKD diagnosis", "Excluded based on CKD/ESRD diagnosis date", "Eligible but no proteomics data", "Included in final sample"))
 outcomes_t1 <- table1::table1(~ recr_date + ckd_date + esrd_date + esrd_source + death_date | subset, ckd_status_df) 
