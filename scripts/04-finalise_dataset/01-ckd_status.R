@@ -30,10 +30,6 @@ rownames(ckd_status_df) <- n18_outcomes$eid
 
 ### fix column types
 ckd_status_df <- ckd_status_df %>% mutate(
-  # recr_year = as.numeric(recr_year),
-  # death_year = as.numeric(death_year),
-  # ckd_year = as.numeric(ckd_year),
-  # esrd_year = as.numeric(esrd_year),
   esrd_source = as.factor(esrd_source),
 )
 
@@ -42,6 +38,7 @@ print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_year)), "HES ICD10 diagnos
 
 ### inclusion/exclusion criteria for defining CKD cases
 ckd_status_df <- ckd_status_df %>% mutate(
+  ckd_flg = !is.na(ckd_date),
   eligible_flg = case_when(
     is.na(ckd_date) ~ FALSE, # exclude healthy controls
     ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
@@ -58,15 +55,31 @@ print(paste("Identified", sum(ckd_status_df$eligible_flg == TRUE), "CKD cases ba
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
 sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
 print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2023
-#saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save recr/death/ckd year and sample inclusion status
-#ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
-#saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
+saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
-# save subset of protein data for included sample
-#saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+### Table1 - selection bias checks 
+library(table1)
+ckd_status_df$subset <- ckd_status_df %>% mutate(subset = case_when(
+  ckd_flg == FALSE ~ "No CKD diagnosis",
+  inclusion_flg == FALSE ~ "Excluded based on CKD/ESRD diagnosis date",
+  final_sample == FALSE ~ "Eligible but no proteomics data",
+  final_sample == TRUE ~ "Included in final sample",
+))
+ckd_status_df$subset <- factor(ckd_status_df$subset, levels = c("No CKD diagnosis", "Excluded based on CKD/ESRD diagnosis date", "Eligible but no proteomics data", "Included in final sample"))
+outcomes_t1 <- table1::table1(~ recr_date + ckd_date + esrd_date + esrd_source + death_date | subset, ckd_status_df) 
+sink("table1_outcomes_dist.md")
+kable(outcomes_t1)
+sink(NULL)
 
+covars$subset <- ckd_status_df$subset
+covars_t1 <- table1::table1(~ sex + yob + ethnicity + household_income + smoking_status + alcohol_freq + diabetes | subset, covars) # TODO use significant covars from lasso
+sink("table1_covars_dist.md")
+kable(covars_t1)
+sink(NULL)
 
 
 ### Comparing different incidence year threshold cutoffs
