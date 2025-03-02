@@ -7,6 +7,8 @@ data_dir <- args[1]
 final_dataset_dir <- args[2]
 ext_rec_output_dir <- args[3]
 
+source("../03-extraction_and_recoding/parameters/constants.R")
+
 setwd(final_dataset_dir)
 
 sample_eids_filename <- paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")
