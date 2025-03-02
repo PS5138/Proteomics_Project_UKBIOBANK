@@ -33,7 +33,7 @@ ext_rec_output_dir="$OUTPUT_DIR/03-extraction_and_recoding"
 cd scripts/04-finalise_dataset
 Rscript 02-subset_data.R $DATA_DIR $final_dataset_dir $ext_rec_output_dir 
 
-echo "Last updated: $(date +%F_%T)" > $ext_rec_output_dir/last_update.txt
+echo "Last updated: $(date +%F_%T)" > $final_dataset_dir/last_update.txt
 
 source ../utils/mod_folder_permissions.sh
 
