@@ -34,7 +34,7 @@ ckd_status_df <- ckd_status_df %>% mutate(
 )
 
 # count valid HES ICD10 diagnosis dates
-print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_year)), "HES ICD10 diagnoses")) # 24986 
+print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_date)), "HES ICD10 diagnoses")) # 24986 
 
 ### inclusion/exclusion criteria for defining CKD cases
 ckd_status_df <- ckd_status_df %>% mutate(
@@ -63,7 +63,7 @@ saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_
 
 ### Table1 - selection bias checks 
 library(table1)
-ckd_status_df$subset <- ckd_status_df %>% mutate(subset = case_when(
+ckd_status_df %>% mutate(subset = case_when(
   ckd_flg == FALSE ~ "No CKD diagnosis",
   eligible_flg == FALSE ~ "Excluded based on CKD/ESRD diagnosis date",
   final_sample_flg == FALSE ~ "Eligible but no proteomics data",
