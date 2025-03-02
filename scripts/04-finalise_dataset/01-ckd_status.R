@@ -8,7 +8,7 @@ output_dir <- args[2]
 ext_rec_output_dir <- args[3]
 ckd_outcomes_path <- args[4]
 
-source("constants.R")
+source("../03-extraction_and_recoding/parameters/constants.R")
 
 setwd(output_dir)
 covars <- readRDS(file.path(ext_rec_output_dir, "ukb_covars_final.rds"))
@@ -57,14 +57,14 @@ print(paste("Identified", sum(ckd_status_df$eligible_flg == TRUE), "CKD cases ba
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
 sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
 print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2023
-saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+#saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save recr/death/ckd year and sample inclusion status
-ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
-saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+#ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
+#saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save subset of protein data for included sample
-saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+#saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 
 
