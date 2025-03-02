@@ -20,20 +20,20 @@ print(paste("VALID MERGE? - check matching EIDs per row:", all(rownames(covars) 
 library(tidyverse)
 
 ckd_status_df <- data.frame(
-  recr_year = year(n18_outcomes$date_recr),
-  death_year = year(n18_outcomes$date_death), 
-  ckd_year = year(n18_outcomes$date_diagnosis), 
-  esrd_year = year(covars$esrd_date),
+  recr_date = n18_outcomes$date_recr,
+  death_date = n18_outcomes$date_death, 
+  ckd_date = n18_outcomes$date_diagnosis, 
+  esrd_date = covars$esrd_date, 
   esrd_source = if_else(is.na(covars$esrd_source), NA, paste0("UKBB_", covars$esrd_source))
 ) 
 rownames(ckd_status_df) <- n18_outcomes$eid
 
 ### fix column types
 ckd_status_df <- ckd_status_df %>% mutate(
-  recr_year = as.numeric(recr_year),
-  death_year = as.numeric(death_year),
-  ckd_year = as.numeric(ckd_year),
-  esrd_year = as.numeric(esrd_year),
+  # recr_year = as.numeric(recr_year),
+  # death_year = as.numeric(death_year),
+  # ckd_year = as.numeric(ckd_year),
+  # esrd_year = as.numeric(esrd_year),
   esrd_source = as.factor(esrd_source),
 )
 
@@ -43,11 +43,11 @@ print(paste("Extracted", sum(!is.na(ckd_status_df$ckd_year)), "HES ICD10 diagnos
 ### inclusion/exclusion criteria for defining CKD cases
 ckd_status_df <- ckd_status_df %>% mutate(
   eligible_flg = case_when(
-    is.na(ckd_year) ~ FALSE, # exclude healthy controls
-    ckd_year <= recr_year ~ FALSE, # exclude prevalent cases at recruitment
-    ckd_year - recr_year > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
-    !is.na(esrd_year) & esrd_year < recr_year ~ FALSE, # exclude prevalent ESRD cases at recruitment
-    !is.na(esrd_year) & esrd_year < ckd_year ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
+    is.na(ckd_date) ~ FALSE, # exclude healthy controls
+    ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
+    (ckd_date - recr_date) / 365.25  > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
+    !is.na(esrd_date) & esrd_date < recr_date ~ FALSE, # exclude prevalent ESRD cases at recruitment
+    !is.na(esrd_date) & esrd_date < ckd_date ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
     .default = TRUE
   )
 )
@@ -70,24 +70,27 @@ saveRDS(proteomics[sample_eids,], file.path(data_dir, paste0("proteins_", INCIDE
 
 ### Comparing different incidence year threshold cutoffs
 ### inclusion/exclusion criteria for defining CKD cases
-# test_thresholds <- sapply (0:20, function(INCIDENCE_YEAR_THRESHOLD) {
-#   ckd_status_df <- ckd_status_df %>% mutate(
-#     eligible_flg = case_when(
-#       is.na(ckd_year) ~ FALSE, # exclude healthy controls
-#       ckd_year <= recr_year ~ FALSE, # exclude prevalent cases at recruitment
-#       ckd_year - recr_year > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
-#       !is.na(esrd_year) & esrd_year < recr_year ~ FALSE, # exclude prevalent ESRD cases at recruitment
-#       !is.na(esrd_year) & esrd_year < ckd_year ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
-#       .default = TRUE
-#     )
-#   )
-#   incl_count <- sum(ckd_status_df$eligible_flg == TRUE)
-#   sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
-#   sample_size <- length(sample_eids)
-#   return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
-# })
-# test_thresholds <- data.frame(t(test_thresholds))
-# colnames(test_thresholds) <- c("threshold", "incident_ckd", "sample_size")
-# ggplot(test_thresholds, aes(x = threshold, y = sample_size, label = sample_size)) + geom_point() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + ggtitle("Incidence year threshold vs final sample size")
-# ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, colour = as.factor(name), y = value, label = value)) + geom_point() + geom_line() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
-# ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, fill = as.factor(name), y = value, label = value)) + geom_bar(stat = "identity") + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
+test_thresholds <- sapply (0:20, function(INCIDENCE_YEAR_THRESHOLD) {
+  ckd_status_df <- ckd_status_df %>% mutate(
+    eligible_flg = case_when(
+      is.na(ckd_date) ~ FALSE, # exclude healthy controls
+      ckd_date <= recr_date ~ FALSE, # exclude prevalent cases at recruitment
+      (ckd_date - recr_date) / 365.25  > INCIDENCE_YEAR_THRESHOLD ~ FALSE, # exclude incident cases >10 years after recruitment
+      !is.na(esrd_date) & esrd_date < recr_date ~ FALSE, # exclude prevalent ESRD cases at recruitment
+      !is.na(esrd_date) & esrd_date < ckd_date ~ FALSE, # exclude ESRD cases diagnosed before CKD (error in data)
+      .default = TRUE
+    )
+  )
+  incl_count <- sum(ckd_status_df$eligible_flg == TRUE)
+  sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
+  sample_size <- length(sample_eids)
+  return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
+})
+test_thresholds <- data.frame(t(test_thresholds))
+colnames(test_thresholds) <- c("threshold", "incident_ckd", "sample_size")
+ggplot(test_thresholds, aes(x = threshold, y = sample_size, label = sample_size)) + geom_point() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + ggtitle("Incidence year threshold vs final sample size")
+ggsave(file.path(output_dir, "threshold_v_sample_size.png"))
+ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, colour = as.factor(name), y = value, label = value)) + geom_point() + geom_line() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
+ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_lineplot.png"))
+ggplot(pivot_longer(test_thresholds, c("incident_ckd", "sample_size")), aes(x = threshold, fill = as.factor(name), y = value, label = value)) + geom_bar(stat = "identity") + labs(colour = "# Participants") + ggtitle("Effects on eligible CKD incident cases\nand final sample size")
+ggsave(file.path(output_dir, "threshold_v_eligible_and_sample_barplot.png"))
