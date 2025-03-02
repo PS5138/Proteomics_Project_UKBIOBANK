@@ -138,10 +138,10 @@ get_highest_ed <- function(ed_list) {
   ed_highest_rank <- min(ed_list_ranks, na.rm = TRUE)
   return(education_rankings[ed_highest_rank])
 }
-aggregated$education <- t(apply( 
+aggregated$education <- apply( 
     recoded[,startsWith(colnames(recoded), "education.")], 
     1, function(x) get_highest_ed(as.array(x))
-  )) 
+  )
 aggregated$education <- as.factor(aggregated$education)
 keep_col_mask <- drop_col(keep_col_mask, "education.")
 
@@ -215,10 +215,10 @@ get_highest_phys <- function(phys_list) {
   phys_highest_rank <- max(phys_list_ranks, na.rm = TRUE)
   return(c("Light", "Moderate", "Heavy")[phys_highest_rank])
 }
-aggregated$physactivity_type <- t(apply( 
+aggregated$physactivity_type <- apply( 
     recoded[,startsWith(colnames(recoded), "physactivity_type.")], 
     1, function(x) get_highest_phys(as.array(x))
-  )) 
+  )
 aggregated$physactivity_type <- as.factor(aggregated$physactivity_type)
 keep_col_mask <- drop_col(keep_col_mask, "physactivity_type.")
 
