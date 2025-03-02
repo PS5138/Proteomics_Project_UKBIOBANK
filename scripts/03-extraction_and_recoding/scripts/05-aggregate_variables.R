@@ -23,9 +23,15 @@ extracted <- readRDS("ukb_extracted.rds")
 all_na_mask_extracted <- apply(extracted, 2, function(x) sum(!is.na(x)) == 0)
 
 # data wiped from ukb_recoded but still available in ukb_extracted
+print(paste("Recovering data from", sum(all_na_mask_recoded & !all_na_mask_extracted), "fields"))
 for (col in colnames(recoded)[all_na_mask_recoded & !all_na_mask_extracted]) {
   # recover from ukb_extracted and manually recode variables
   print(paste("Recovering", col, "from ukb_extracted"))
+  if (col == "esrd_date.0.0") {
+    recoded$esrd_date <- extracted[,col]
+    keep_col_mask <- drop_col(keep_col_mask, "esrd_date.0.0")
+    next
+  }
   recoded[,col] <- case_when(
     # field 884/904/1160/1269/1279/3829/3839, coding 100291
     col %in% c("moderate_activity.0.0", "vigorous_activity.0.0", "sleep_dur.0.0", "smoking_home.0.0", "smoking_outside.0.0", "num_stillbirths.0.0", "num_miscarriages.0.0") ~ case_when(
