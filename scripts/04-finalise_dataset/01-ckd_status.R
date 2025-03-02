@@ -49,12 +49,12 @@ ckd_status_df <- ckd_status_df %>% mutate(
     .default = TRUE
   )
 )
-print(paste("Identified", sum(ckd_status_df$eligible_flg == TRUE), "CKD cases based on inclusion criteria")) # 13989
+print(paste("Identified", sum(ckd_status_df$eligible_flg == TRUE), "CKD cases based on inclusion criteria")) # 14013
 
 ### restrict sample based on proteomics availability 
 proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
 sample_eids <- intersect(rownames(ckd_status_df[ckd_status_df$eligible_flg == TRUE,]), rownames(proteomics))
-print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2023
+print(paste("Final sample with available proteomics data:", length(sample_eids))) # 2022
 saveRDS(sample_eids, file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 # save recr/death/ckd year and sample inclusion status
@@ -62,7 +62,7 @@ ckd_status_df$final_sample_flg <- rownames(ckd_status_df) %in% sample_eids
 saveRDS(ckd_status_df, file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
 
 ### Table1 - selection bias checks 
-print("Saving Table1s")
+print("Creating Table1s")
 library(table1)
 ckd_status_df <- ckd_status_df %>% mutate(
   subset = case_when(
@@ -70,18 +70,27 @@ ckd_status_df <- ckd_status_df %>% mutate(
     eligible_flg == FALSE ~ "Excluded based on CKD/ESRD diagnosis date",
     final_sample_flg == FALSE ~ "Eligible but no proteomics data",
     final_sample_flg == TRUE ~ "Included in final sample",
-))
+  ),
+  recr_year = as.numeric(year(recr_date)),
+  ckd_year = as.numeric(year(ckd_date)),
+  esrd_year = as.numeric(year(esrd_date)),
+  death_year = as.numeric(year(death_date)),
+  years_diag_to_esrd = as.numeric((esrd_date - ckd_date) / 365.25),
+  years_diag_to_death = as.numeric((death_date - ckd_date) / 365.25),
+)
 ckd_status_df$subset <- factor(ckd_status_df$subset, levels = c("No CKD diagnosis", "Excluded based on CKD/ESRD diagnosis date", "Eligible but no proteomics data", "Included in final sample"))
-outcomes_t1 <- table1::table1(~ recr_date + ckd_date + esrd_date + esrd_source + death_date | subset, ckd_status_df) 
+outcomes_t1 <- table1::table1(~ recr_year + ckd_year + esrd_year + esrd_year + years_diag_to_esrd + death_year + years_diag_to_death | subset, ckd_status_df) 
 sink("table1_outcomes_dist.md")
 kable(outcomes_t1)
 sink(NULL)
+print("Saved table1_outcomes_dist.md")
 
 covars$subset <- ckd_status_df$subset
 covars_t1 <- table1::table1(~ sex + yob + ethnicity + household_income + smoking_status + alcohol_freq + diabetes | subset, covars) # TODO use significant covars from lasso
 sink("table1_covars_dist.md")
 kable(covars_t1)
 sink(NULL)
+print("Saved table1_covars_dist.md")
 
 
 ### Comparing different incidence year threshold cutoffs
@@ -105,6 +114,8 @@ test_thresholds <- sapply(0:20, function(INCIDENCE_YEAR_THRESHOLD) {
   sample_size <- length(sample_eids)
   return(c(INCIDENCE_YEAR_THRESHOLD, incl_count, sample_size))
 })
+
+print("Saving plots for INCIDENCE_YEAR_THRESHOLD tests")
 test_thresholds <- data.frame(t(test_thresholds))
 colnames(test_thresholds) <- c("threshold", "incident_ckd", "sample_size")
 ggplot(test_thresholds, aes(x = threshold, y = sample_size, label = sample_size)) + geom_point() + geom_text(hjust = -0.3, vjust=0.1, angle = -40) + ggtitle("Incidence year threshold vs final sample size")
