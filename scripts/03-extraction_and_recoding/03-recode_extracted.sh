@@ -12,6 +12,8 @@ done
 # print job info 
 echo "Running $PBS_JOBNAME from $PWD"
 echo "Current branch: $(git branch --show-current)"
+echo "Latest commit: $(git rev-parse --short HEAD)"
+(git diff-index --quiet HEAD -- && echo "No untracked changes") || echo "UNTRACKED CHANGES"
 
 # load path constants
 source config/hpc_paths.sh 
@@ -22,7 +24,7 @@ source activate tdsgrp12
 
 # define input file paths
 extraction_recoding_dir="03-extraction_and_recoding"
-rscript_filepath="$extraction_recoding_dir/scripts/scripts/03-recode_variables.R" # specify script to run
+rscript_filepath="$extraction_recoding_dir/scripts/03-recode_variables.R" # specify script to run
 
 # run script
 cd scripts

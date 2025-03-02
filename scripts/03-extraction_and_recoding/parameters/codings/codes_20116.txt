@@ -1,4 +1,0 @@
-"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
-"0" "Never" "Never" "Never"
-"1" "Previous" "Previous" "Previous"
-"2" "Current" "Current" "Current"

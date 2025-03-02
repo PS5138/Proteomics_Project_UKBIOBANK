@@ -1,0 +1,5 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-3" "Prefer not to answer" "NA" "NA"
+"0" "No" "0" "No"
+"1" "Yes, one household member smokes" "1" "1 household member smokes"
+"2" "Yes, more than one household member smokes" "2" ">1 household member smokes"

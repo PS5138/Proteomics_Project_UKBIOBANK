@@ -1,0 +1,3 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-1" "Date uncertain or unknown" "NA" "NA"
+"-3" "Preferred not to answer" "NA" "NA"

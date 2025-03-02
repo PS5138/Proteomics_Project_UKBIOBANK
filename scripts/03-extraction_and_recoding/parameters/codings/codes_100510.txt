@@ -1,0 +1,7 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-1" "Do not know" "NA" "NA"
+"-3" "Prefer not to answer" "NA" "NA"
+"-7" "None of the above" "0" "No allowance for attendance/disability/mobility"
+"1" "Attendance allowance" "1" "Receive allowance for attendance/disability/mobility"
+"2" "Disability living allowance" "1" "Receive allowance for attendance/disability/mobility"
+"3" "Blue badge" "1" "Receive allowance for attendance/disability/mobility"

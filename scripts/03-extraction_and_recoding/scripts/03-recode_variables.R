@@ -57,7 +57,8 @@ for (k in 1:ncol(mydata)) {
 
   if (grepl("date", tolower(choices[tmp_coding_name, "ValueType"]))) {
     # Recoding for dates
-    recoded_data[, k] <- as.Date(recoded_data[, k], origin = "1970-01-01")
+    print(paste("SKIP RECODING DATE VAR:", tmp_coding_name))
+    # recoded_data[, k] <- as.Date(recoded_data[, k], origin = "1970-01-01")
   }
 
   if (tolower(choices[tmp_coding_name, "ValueType"]) %in% c("time", "text", "compound")) {

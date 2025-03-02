@@ -1,0 +1,5 @@
+"OriginalValue" "OriginalMeaning" "RecodedValue" "RecodedMeaning"
+"-1" "Do not know" "NA" "NA"
+"-3" "Prefer not to answer" "NA" "NA"
+"0" "No" "0" "No"
+"1" "Yes" "1" "Yes"

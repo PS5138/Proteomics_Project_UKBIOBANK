@@ -2,3 +2,5 @@
 **/*.[oe][0-9]*
 # macOS files
 **/.DS_Store
+# excel temp files
+**/~$*.xlsx
