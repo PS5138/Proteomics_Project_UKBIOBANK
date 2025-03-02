@@ -1,14 +1,25 @@
 # save subset of datas for included sample
 
-sample_eids <- readRDS(file.path(data_dir, paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+rm(list=ls())
 
-# TODO prepare final covars data frame for sample
-# extracted <- readRDS(file.path(ext_rec_output_dir, "ukb_extracted.rds"))
-# saveRDS(extracted[sample_eids,], file.path(data_dir, paste0("extracted_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-# recoded <- readRDS(file.path(ext_rec_output_dir, "ukb_recoded.rds"))
-# saveRDS(recoded[sample_eids,], file.path(data_dir, paste0("recoded_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-# aggregated <- readRDS(file.path(ext_rec_output_dir, "ukb_aggregated.rds"))
-# saveRDS(aggregated[sample_eids,], file.path(data_dir, paste0("aggregated_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
-# comorbs <- readRDS(file.path(ext_rec_output_dir, "comorbidities_full_ukb.rds"))
-# saveRDS(comorbs[sample_eids,], paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+args <- commandArgs(trailingOnly = TRUE)
+data_dir <- args[1]
+final_dataset_dir <- args[2]
+ext_rec_output_dir <- args[3]
+
+setwd(final_dataset_dir)
+
+sample_eids_filename <- paste0("sample_eids_", INCIDENCE_YEAR_THRESHOLD, "years.rds")
+file.copy(file.path(data_dir, sample_eids_filename), sample_eids_filename, overwrite = TRUE)
+sample_eids <- readRDS(sample_eids_filename)
+
+proteomics <- readRDS(file.path(data_dir, "Proteins_nd_imputed.rds"))
+scaled_proteomics_subset <- scale(proteomics[sample_eids,], center = TRUE, scale = TRUE) # mean 0, sd 1
+saveRDS(scaled_proteomics_subset, paste0("proteins_scaled_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+
+covars <- readRDS(file.path(ext_rec_output_dir, "ukb_covars_final.rds"))
+saveRDS(covars[sample_eids,], paste0("covars_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+
+comorbs <- readRDS(file.path(ext_rec_output_dir, "ukb_comorbidities.rds"))
+saveRDS(comorbs[sample_eids,], paste0("comorbidities_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
 
