@@ -23,7 +23,9 @@ saveRDS(attributes(scaled_proteomics_subset), paste0("scaling_params.rds"))
 print(paste("Scaled and saved proteomics to final_dataset/ -> final dims:", paste(dim(scaled_proteomics_subset), collapse = ", ")))
 
 covars <- readRDS(file.path(ext_rec_output_dir, "ukb_covars_final.rds"))
-saveRDS(covars[sample_eids,], paste0("covars_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
+status <- readRDS(file.path(data_dir, paste0("ckd_status_", INCIDENCE_YEAR_THRESHOLD, "years.rds")))
+df <- cbind(status[sample_eids, c("recr_date", "ckd_date", "death_date")], covars[sample_eids,])
+saveRDS(df, paste0("covars_", INCIDENCE_YEAR_THRESHOLD, "years.rds"))
 print(paste("Saved covars to final_dataset/ -> final dims:", paste(dim(covars[sample_eids,]), collapse = ", ")))
 
 comorbs <- readRDS(file.path(ext_rec_output_dir, "ukb_comorbidities.rds"))
