@@ -6,17 +6,8 @@ output_dir <- args[2]
 
 setwd(output_dir)
 
-library(Matrix)
-library(glmnet)
-library(org.Hs.eg.db)
-library(gridExtra)
-library(ggplot2)
-library(DOSE)
 library(dplyr)
-library(pheatmap)
-library(fake)
 library(sharp)
-library(nnet)
 library(caret)
 library(pROC)
 
