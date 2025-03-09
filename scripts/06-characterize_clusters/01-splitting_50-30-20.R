@@ -1,6 +1,11 @@
 rm(list=ls())
 
-df <- read_csv("OneDrive/Documents/HDA-ML/modules/Translational Data Science/project/data/umap_gmm_clusterlabels_1stbest.csv")
+args <- commandArgs(trailingOnly = TRUE)
+final_dataset_dir <- args[1]
+cluster_labels_path <- args[2]
+
+setwd(final_dataset_dir)
+df <- read_csv(cluster_labels_path)
 
 # Cluster membership
 df_new <- cbind(df$`Unnamed: 0`, df$Cluster)
