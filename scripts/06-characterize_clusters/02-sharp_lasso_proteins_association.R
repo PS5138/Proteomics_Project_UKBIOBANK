@@ -4,6 +4,10 @@ args <- commandArgs(trailingOnly = TRUE)
 final_dataset_dir <- args[1]
 output_dir <- args[2]
 
+# renv::activate() # re-activate renv with sharp
+# renv::restore() # reproduce environment (install same package versions)
+if (!require("sharp")) install.packages("sharp", repos = "https://cran.rstudio.com/")
+
 setwd(output_dir)
 
 library(dplyr)
@@ -146,3 +150,4 @@ for (clusterID in unique(test$cluster)) {
 
 }
 
+# renv::deactivate()
