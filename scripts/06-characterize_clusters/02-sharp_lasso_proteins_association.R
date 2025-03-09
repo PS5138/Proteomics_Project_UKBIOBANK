@@ -47,8 +47,9 @@ for (clusterID in unique(test$cluster)) {
   lasso_selection <- VariableSelection(
     xdata = X_train, ydata = Y_train, 
     verbose = FALSE,
-    penalty.factor = rep(1, ncol(X_train)),
-    family = "binomial", 
+    penalty.factor = rep(1, ncol(X_train)), # apply penalty to all columns
+    family = "binomial", # binary logistic regression 
+    n_cat = 3, # stable inclusion, unstable, stable exclusion
     K = 100
   )
   t1 <- Sys.time()
