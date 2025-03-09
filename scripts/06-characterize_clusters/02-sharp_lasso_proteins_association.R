@@ -1,5 +1,11 @@
 rm(list=ls())
 
+args <- commandArgs(trailingOnly = TRUE)
+final_dataset_dir <- args[1]
+output_dir <- args[2]
+
+setwd(output_dir)
+
 library(Matrix)
 library(glmnet)
 library(org.Hs.eg.db)
@@ -14,13 +20,13 @@ library(nnet)
 library(caret)
 library(pROC)
 
-
 # Load train/test datasets, train_select refers to the 50% of training data used to select importnat proteins; 
 # train_refit is the next 30% of training data used to finalise the model; and test dataset is the 20% used to validate model
-train_select <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/train_select.rds")
-train_refit <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/train_refit.rds")
-test <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/test.rds")
-proteins <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/proteins_scaled_10years.rds")
+train_select <- readRDS(file.path(final_dataset_dir, "train_select.rds"))
+train_refit <- readRDS(file.path(final_dataset_dir, "train_refit.rds"))
+test <- readRDS(file.path(final_dataset_dir, "test.rds"))
+proteins <- readRDS(file.path(final_dataset_dir, "proteins_scaled_10years.rds"))
+
 
 for (clusterID in unique(test$cluster)) {
   # Extract cluster labels from split dataset
@@ -47,8 +53,8 @@ for (clusterID in unique(test$cluster)) {
   t1 <- Sys.time()
   print(t1 - t0)
   
-  # Visualise using clibration plot in sharp
-  sharp_stability_calibration_plot_filename <- paste0("/rds/general/user/jc7524/home/TDSII/sharp_stability_calibration_cluster_",clusterID,".png")
+  # Visualise using calibration plot in sharp
+  sharp_stability_calibration_plot_filename <- paste0("sharp_stability_calibration_cluster_",clusterID,".png")
   png(filename = sharp_stability_calibration_plot_filename, width = 1000, height = 800)
   par(mar = c(8, 8, 10, 8) + 0.1)  # Bottom, Left, Top, Right margins
   CalibrationPlot(lasso_selection)
@@ -66,7 +72,7 @@ for (clusterID in unique(test$cluster)) {
   
   
   # Visualisation of selection proportions
-  sharp_selection_prop_plot_filename <- paste0("/rds/general/user/jc7524/home/TDSII/sharp_selection_prop_cluster_",clusterID,".png")
+  sharp_selection_prop_plot_filename <- paste0("sharp_selection_prop_cluster_",clusterID,".png")
   png(filename = sharp_selection_prop_plot_filename, width = 1000, height = 800)
   par(mar = c(10, 5, 1, 1), oma = c(0, 0, 4, 0))  # Increase the top outer margin
   
@@ -107,7 +113,7 @@ for (clusterID in unique(test$cluster)) {
   predicted_test <- predict(protein_assoc_cluster, newdata = as.data.frame(X_test), type = "response")
   confusionMatrix(data =as.factor(ifelse(predicted_test>0.5, 1, 0)), reference = Y_test)
   
-  roc_cluster_plot_filename <- paste0("/rds/general/user/jc7524/home/TDSII/roc_cluster_",clusterID,".png")
+  roc_cluster_plot_filename <- paste0("roc_cluster_",clusterID,".png")
   png(filename = roc_cluster_plot_filename, width = 800, height = 800)
   par(pty="s", oma = c(1, 1, 8, 1))
   roc_cluster <- roc(Y_test~predicted_test, auc = TRUE)
