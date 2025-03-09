@@ -51,7 +51,7 @@ for (clusterID in unique(test$cluster)) {
                            penalty.factor = rep(1, ncol(X_train)),
                            family = "binomial", K = 100)
   t1 <- Sys.time()
-  print(t1 - t0)
+  print(paste("Time taken for stability selection:", t1 - t0))
   
   # Visualise using calibration plot in sharp
   sharp_stability_calibration_plot_filename <- paste0("sharp_stability_calibration_cluster_",clusterID,".png")
@@ -64,10 +64,12 @@ for (clusterID in unique(test$cluster)) {
   
   # Calibrated selection proportions
   selprop <- SelectionProportions(lasso_selection)
+  print("Selection proportions:")
   print(selprop)
   
   # Calibrated parameters
   hat_params <- Argmax(lasso_selection)
+  print("Sharp-calibrated parameters:")
   print(hat_params)
   
   
@@ -100,15 +102,20 @@ for (clusterID in unique(test$cluster)) {
   
   # Use train_refit to assess how strongly associated the stably selected in lasso selection
   selprop_stable <- selprop[selprop >= hat_params[2]]
-  print(selprop_stable)
   protein_stable <- names(selprop_stable)
+  
+  sink(paste0("stable_proteins_cluster_", clusterID, ".txt"))
+  print(paste(protein_stable, collapse = ", "))
+  print()
+  print(selprop_stable)
+  sink(NULL)
+  
   X_refit_cluster <- as.matrix(X_refit[,protein_stable])
   Y_refit_cluster <- as.numeric(ifelse(train_refit$cluster == 0, 1, 0))
   protein_assoc_cluster <- glm(Y_refit_cluster ~.,family=binomial(link = 'logit'), data = as.data.frame(cbind(X_refit_cluster, Y_refit_cluster)))
   summary(protein_assoc_cluster)
   
-  
-  
+
   # Predict goodness of model using test dataset
   predicted_test <- predict(protein_assoc_cluster, newdata = as.data.frame(X_test), type = "response")
   confusionMatrix(data =as.factor(ifelse(predicted_test>0.5, 1, 0)), reference = Y_test)
@@ -122,75 +129,3 @@ for (clusterID in unique(test$cluster)) {
   mtext(sprintf("AUC = %.3f", auc(roc_cluster)), side = 3, line = 0.5, cex = 1.5, outer = TRUE)
   dev.off()
 }
-
-
-
-# Initialize a list to store selected proteins per cluster
-selected_proteins_list <- list()
-
-for (clusterID in unique(test$cluster)) {
-  cat("Extracting LASSO-selected proteins for Cluster", clusterID, "...\n")
-  
-  # Get selection proportions from LASSO
-  selprop <- SelectionProportions(lasso_selection)
-  
-  # Get stability threshold from sharp
-  hat_params <- Argmax(lasso_selection)
-  
-  # Select proteins above the stability threshold
-  selected_proteins <- names(selprop[selprop >= hat_params[2]])  # Proteins with stability above the threshold
-  
-  # Store the selected proteins in a list
-  selected_proteins_list[[paste("Cluster", clusterID)]] <- selected_proteins
-  
-  cat("Selected Proteins for Cluster", clusterID, ":\n")
-  print(selected_proteins)
-}
-
-
-
-###################### Pathway Analysis 
-library(clusterProfiler)
-library(org.Hs.eg.db)
-library(enrichplot)
-library(DOSE)
-
-# Function to perform pathway analysis
-perform_pathway_analysis <- function(selected_proteins) {
-  # Convert gene symbols to Entrez IDs
-  deg_entrez_ids <- bitr(selected_proteins, fromType = "SYMBOL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)
-  
-  # Print genes that couldn't be mapped
-  failed_genes <- setdiff(selected_proteins, deg_entrez_ids$SYMBOL)
-  print(paste("Genes not mapped to Entrez IDs:", paste(failed_genes, collapse = ", ")))
-  
-  # Perform KEGG pathway enrichment analysis
-  enrich_result <- enrichKEGG(deg_entrez_ids$ENTREZID, organism = 'hsa', pvalueCutoff = 0.05)
-  
-  return(enrich_result)
-}
-
-# Initialize a list to store pathway results
-pathway_results_list <- list()
-
-# Perform pathway analysis for each cluster
-for (cluster_num in unique(test$cluster)) {
-  cat("Performing pathway analysis for Cluster", cluster_num, "...\n")
-  
-  # Get selected proteins for this cluster
-  selected_proteins <- selected_proteins_list[[paste("Cluster", cluster_num)]]
-  
-  # Perform pathway enrichment analysis
-  enrich_result <- perform_pathway_analysis(selected_proteins)
-  
-  # Store results
-  pathway_results_list[[paste("Cluster", cluster_num)]] <- enrich_result
-}
-
-
-dotplot(pathway_results_list[["Cluster 0"]], title = 'Cluster 0')
-dotplot(pathway_results_list[["Cluster 1"]], title = 'Cluster 1')
-dotplot(pathway_results_list[["Cluster 2"]], title = 'Cluster 2')
-dotplot(pathway_results_list[["Cluster 3"]], title = 'Cluster 3')
-
-
