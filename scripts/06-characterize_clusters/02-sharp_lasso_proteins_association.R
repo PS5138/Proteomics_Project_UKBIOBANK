@@ -8,6 +8,7 @@ output_dir <- args[2]
 #renv::restore() # reproduce environment (install same package versions)
 #if (!require("sharp")) install.packages("sharp", repos = "https://cran.rstudio.com/")#, dependencies=TRUE)
 
+source("sharp_lasso_plots.R")
 setwd(output_dir)
 
 library(dplyr)
@@ -60,17 +61,10 @@ for (clusterID in unique(test$cluster)) {
   print(paste("Cluster", clusterID, "- Time taken for sharp stability selection:", t1 - t0))
   
   # Visualise using calibration plot in sharp
-  sharp_stability_calibration_plot_filename <- paste0("sharp_stability_calibration_cluster_",clusterID,".png")
-  png(filename = sharp_stability_calibration_plot_filename, width = 1000, height = 800)
-  par(mar = c(8, 8, 10, 8) + 0.1)  # Bottom, Left, Top, Right margins
-  CalibrationPlot(lasso_selection)
-  mtext(paste("Sharp Stability Calibration - cluster", clusterID), side = 3, line = 6.5, cex = 2)
-  dev.off()
+  save_calibration_plot(lasso_selection, clusterID, output_dir)
   
   # Calibrated selection proportions
   selprop <- SelectionProportions(lasso_selection)
-#  print("Selection proportions:")
-#  print(selprop)
   
   # Calibrated parameters
   hat_params <- Argmax(lasso_selection)
@@ -81,47 +75,15 @@ for (clusterID in unique(test$cluster)) {
   print(table(selprop >= hat_params[2]))
   
   # Visualisation of selection proportions
-  sharp_selection_prop_plot_filename <- paste0("sharp_selection_prop_cluster_",clusterID,".png")
-  png(filename = sharp_selection_prop_plot_filename, width = 1000, height = 800)
-  par(mar = c(10, 5, 1, 1), oma = c(0, 0, 4, 0))  # Increase the top outer margin
-  
-  selprop_nonzero <- selprop[selprop != 0]
-  selprop_sorted <- sort(selprop_nonzero, decreasing = TRUE)  # Sorting in ascending order
-  
-  plot(selprop_sorted, type = "h", lwd = 3, las = 1, xlab = "",
-       ylab = "Selection Proportion", xaxt = "n", col = ifelse(selprop_sorted >= hat_params[2], 
-                                                               yes = "red", no = "grey"), cex.lab = 1.5)
-  
-  mtext(paste("Stability Lasso Selected Proteins Cluster", clusterID, "Membership"), 
-        side = 3, line = 2, cex = 2, outer = TRUE)  # Now should be visible
-  
-  abline(h = hat_params[2], lty = 2, col = "darkred")
-  
-  for (i in 1:length(selprop_sorted)) {
-    axis(side = 1, at = i, labels = names(selprop_sorted)[i],
-         las = 2, col = ifelse(selprop_sorted[i] >= hat_params[2],
-                               yes = "red", no = "grey"), col.axis = ifelse(selprop_sorted[i] >=
-                                                                              hat_params[2], yes = "red", no = "grey"))
-  }
-  
-  dev.off()
-  
+  save_selprop_plot(selprop, hat_params, clusterID, output_dir)
+  save_selprop_plot(selprop, hat_params, clusterID, output_dir, top = 20)
+
   ## Use train_refit to assess strength of association for the stably selected proteins in lasso selection
   selprop_stable <- selprop[selprop >= hat_params[2]]
   protein_stable <- names(selprop_stable)
 
   # save stably selected proteins to file
-  sink(paste0("stable_proteins_cluster_", clusterID, ".txt"))
-  print(paste("Proteins selected for cluster", clusterID))
-  print(table(selprop >= hat_params[2]))
-  print("")
-  print(paste(protein_stable, collapse = ", "))
-  print("")
-  print(selprop_stable)
-  print("")
-  print(hat_params)
-  print(selprop)
-  sink(NULL)
+  save_stable_proteins(selprop, hat_params, clusterID, output_dir) 
   
   # logistic regression for cluster membership vs stable proteins
   X_refit_cluster <- as.matrix(X_refit[,protein_stable])
@@ -130,37 +92,19 @@ for (clusterID in unique(test$cluster)) {
   print(summary(protein_assoc_cluster))
 
   # plot regression coefficients
-  betas <- coef(protein_assoc_cluster)[-1] # remove intercept 
-  if (length(betas) > 0) {
-    names(betas) <- rownames(coef(protein_assoc_cluster))[-1]
-
-    beta_plot_filename <- paste0("betas_sorted_cluster_", clusterID, ".png")
-    betas_sorted <- sort(betas, decreasing = TRUE)  # Sorting in ascending order
-    print("BETAS_SORTED:")
-    print(betas_sorted)
-    png(filename = beta_plot_filename, width = 800, height = 600)
-    plot(betas_sorted, type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(beta))
-    axis(side = 1, at = 1:length(betas_sorted), labels = names(betas_sorted), las=2)
-    title(main=paste("Cluster", clusterID, "Lasso Coefficients"))
-    abline(h=0, lty=2)
-    dev.off()
-  } else {
-    print(paste("No proteins selected, skipping beta plot for cluster", clusterID))
-  }
+  save_betas_sorted_plot(protein_assoc_cluster, clusterID, output_dir)
 
   ### Evaluate predictive performance of model using test dataset
   predicted_test <- predict(protein_assoc_cluster, newdata = as.data.frame(X_test), type = "response")
   print(confusionMatrix(data =as.factor(ifelse(predicted_test>0.5, 1, 0)), reference = Y_test))
   
-  roc_cluster_plot_filename <- paste0("roc_cluster_",clusterID,".png")
-  png(filename = roc_cluster_plot_filename, width = 800, height = 800)
-  par(pty="s", oma = c(1, 1, 8, 1))
   roc_cluster <- roc(Y_test~predicted_test, auc = TRUE)
-  plot(roc_cluster, asp = 1)
-  mtext(paste("ROC for Proteins Predicting Cluster", clusterID, "Membership"), side = 3, line = 2, cex = 2, outer = TRUE)
-  mtext(sprintf("AUC = %.3f", auc(roc_cluster)), side = 3, line = 0.5, cex = 1.5, outer = TRUE)
-  dev.off()
-
+  save_roc_curve(
+    roc_curve = roc_cluster, 
+    auc = auc(roc_cluster), 
+    clusterID, 
+    output_dir
+  ) 
 }
 
 print("DONE")
