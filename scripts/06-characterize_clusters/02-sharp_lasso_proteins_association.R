@@ -76,7 +76,7 @@ for (clusterID in unique(test$cluster)) {
   
   # Visualisation of selection proportions
   save_selprop_plot(selprop, hat_params, clusterID, output_dir)
-  save_selprop_plot(selprop, hat_params, clusterID, output_dir, top = 20)
+  save_selprop_plot(selprop, hat_params, clusterID, output_dir, top = 40)
 
   ## Use train_refit to assess strength of association for the stably selected proteins in lasso selection
   selprop_stable <- selprop[selprop >= hat_params[2]]

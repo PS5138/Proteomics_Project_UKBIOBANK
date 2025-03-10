@@ -27,7 +27,7 @@ save_selprop_plot <- function(selprop, calibrated_params, clusterID, fig_dir, to
   
   mtext(paste("Stability Lasso Selected Proteins Cluster", clusterID, "Membership"), 
         side = 3, line = 2, cex = 2, outer = TRUE) 
-  mtext(expression(paste(lambda, "=", round(calibrated_params[1], 2), pi, "=", round(calibrated_params[2], 2))), 
+  mtext(paste(expression(lambda), "=", round(calibrated_params[1], 2), expression(pi), "=", round(calibrated_params[2], 2)), 
         side = 3, line = 0, cex = 1, outer = TRUE) 
   
   abline(h = calibrated_params[2], lty = 2, col = "darkred")
@@ -66,6 +66,7 @@ save_betas_sorted_plot <- function(model, clusterID, fig_dir) {
     beta_plot_filename <- file.path(fig_dir, paste0("betas_sorted_cluster_", clusterID, ".png"))
     betas_sort_idx <- sort(betas, decreasing = TRUE, index.return = TRUE)$ix  # Sorting in ascending order
     png(filename = beta_plot_filename, width = 800, height = 600)
+    par(mar = c(5, 5, 4, 2))
     plot(betas[betas_sort_idx], type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(beta))
     axis(side = 1, at = 1:length(betas), labels = names(betas)[betas_sort_idx], las=2)
     title(main=paste("Cluster", clusterID, "Lasso Coefficients"))
