@@ -25,6 +25,9 @@ test <- readRDS(file.path(final_dataset_dir, "test.rds"))
 proteins <- readRDS(file.path(final_dataset_dir, "proteins_scaled_10years.rds"))
 
 ### Analyse protein associations for each cluster using LASSO and sharp stability selection 
+print(table(train_select$cluster))
+print(table(train_refit$cluster))
+print(table(test$cluster))
 for (clusterID in unique(test$cluster)) {
   # Extract cluster labels from split dataset 
   # convert to binary outcome for 1-vs-all analysis
@@ -53,7 +56,7 @@ for (clusterID in unique(test$cluster)) {
     K = 100
   )
   t1 <- Sys.time()
-  print(paste("Time taken for sharp stability selection:", t1 - t0))
+  print(paste("Cluster", clusterID, "- Time taken for sharp stability selection:", t1 - t0))
   
   # Visualise using calibration plot in sharp
   sharp_stability_calibration_plot_filename <- paste0("sharp_stability_calibration_cluster_",clusterID,".png")
@@ -65,8 +68,8 @@ for (clusterID in unique(test$cluster)) {
   
   # Calibrated selection proportions
   selprop <- SelectionProportions(lasso_selection)
-  print("Selection proportions:")
-  print(selprop)
+#  print("Selection proportions:")
+#  print(selprop)
   
   # Calibrated parameters
   hat_params <- Argmax(lasso_selection)
@@ -114,6 +117,9 @@ for (clusterID in unique(test$cluster)) {
   print(paste(protein_stable, collapse = ", "))
   print("")
   print(selprop_stable)
+  print("")
+  print(hat_params)
+  print(selprop)
   sink(NULL)
   
   # logistic regression for cluster membership vs stable proteins
@@ -124,17 +130,20 @@ for (clusterID in unique(test$cluster)) {
 
   # plot regression coefficients
   betas <- coef(protein_assoc_cluster)[-1] # remove intercept 
-  names(betas) <- rownames(coef(protein_assoc_cluster))[-1]
+  if (length(betas) > 0) {
+    names(betas) <- rownames(coef(protein_assoc_cluster))[-1]
 
-  beta_plot_filename <- paste0("betas_sorted_cluster_", clusterID, ".png")
-  betas_sorted <- sort(betas, decreasing = TRUE)  # Sorting in ascending order
-  png(filename = beta_plot_filename, width = 800, height = 600)
-  plot(betas_sorted, type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(betas_sorted))
-  axis(side = 1, at = 1:length(betas_sorted), labels = names(betas_sorted), las=2)
-  title(main=paste("Cluster", clusterID, "Lasso Coefficients"))
-  abline(h=0, lty=2)
-  dev.off()
-
+    beta_plot_filename <- paste0("betas_sorted_cluster_", clusterID, ".png")
+    betas_sorted <- sort(betas, decreasing = TRUE)  # Sorting in ascending order
+    png(filename = beta_plot_filename, width = 800, height = 600)
+    plot(betas_sorted, type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(betas_sorted))
+    axis(side = 1, at = 1:length(betas_sorted), labels = names(betas_sorted), las=2)
+    title(main=paste("Cluster", clusterID, "Lasso Coefficients"))
+    abline(h=0, lty=2)
+    dev.off()
+  } else {
+    print(paste("No proteins selected, skipping beta plot for cluster", clusterID))
+  }
 
   ### Evaluate predictive performance of model using test dataset
   predicted_test <- predict(protein_assoc_cluster, newdata = as.data.frame(X_test), type = "response")
@@ -151,4 +160,5 @@ for (clusterID in unique(test$cluster)) {
 
 }
 
+print("DONE")
 #renv::deactivate()

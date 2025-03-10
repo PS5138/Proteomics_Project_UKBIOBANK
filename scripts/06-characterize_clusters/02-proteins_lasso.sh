@@ -26,7 +26,7 @@ source activate r413
 charac_clusters_dir="06-characterize_clusters"
 
 # clean output directory 
-rscript_output_dir="$OUTPUT_DIR/$charac_clusters_dir"
+rscript_output_dir="$OUTPUT_DIR/$charac_clusters_dir/proteins_lasso"
 rm -rf $rscript_output_dir
 mkdir -p $rscript_output_dir
 
