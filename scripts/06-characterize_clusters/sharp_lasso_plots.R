@@ -21,7 +21,7 @@ save_selprop_plot <- function(selprop, calibrated_params, clusterID, fig_dir, to
   par(mar = c(10, 5, 1, 1), oma = c(0, 0, 6, 0))  # Increase the top outer margin
   
   
-  plot(selprop_sorted, type = "h", lwd = 3, las = 1, xlab = "",
+  plot(selprop_sorted, type = "h", lwd = 3, las = 1, ylim=c(0, 1), xlab = "",
        ylab = "Selection Proportion", xaxt = "n", col = ifelse(selprop_sorted >= calibrated_params[2], 
                                                                yes = "red", no = "grey"), cex.lab = 1.5)
   
