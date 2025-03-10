@@ -12,7 +12,10 @@ renv::init()
 # .Rprofile: run automatically every time you start R in this project, used by renv to configure R session to use project library
 # must commit renv.lock, .Rprofile, renv/settings.json and renv/activate.R 
 
-install.packages(c("sharp"), repos = "https://cran.rstudio.com/", dependencies=TRUE)
+#library(BiocManager)
+#BiocManager::install("mixOmics")
+
+install.packages(c("sharp"), repos = "https://cran.rstudio.com/") #, dependencies=TRUE)
 install.packages(c("dplyr", "caret", "pROC"), repos = "https://cran.rstudio.com/", dependencies=TRUE)
 
 renv::snapshot()

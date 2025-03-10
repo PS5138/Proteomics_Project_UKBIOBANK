@@ -22,7 +22,8 @@ source config/hpc_paths.sh
 module load anaconda3/personal
 source activate tdsgrp12
 
-conda install bioconda::r-mixomics --yes 
+#doesnt work idk ##conda install bioconda::r-mixomics --yes 
+#conda install -c conda-forge xz igraph --yes
 conda install conda-forge::r-huge conda-forge::r-audio conda-forge::r-beepr conda-forge::r-rbibutils --yes
 
 # run script
