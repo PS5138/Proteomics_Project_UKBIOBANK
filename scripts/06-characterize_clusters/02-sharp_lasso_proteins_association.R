@@ -136,8 +136,10 @@ for (clusterID in unique(test$cluster)) {
 
     beta_plot_filename <- paste0("betas_sorted_cluster_", clusterID, ".png")
     betas_sorted <- sort(betas, decreasing = TRUE)  # Sorting in ascending order
+    print("BETAS_SORTED:")
+    print(betas_sorted)
     png(filename = beta_plot_filename, width = 800, height = 600)
-    plot(betas_sorted, type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(betas_sorted))
+    plot(betas_sorted, type = 'h', col='navy', lwd=3, xaxt='n', xlab='', ylab=expression(beta))
     axis(side = 1, at = 1:length(betas_sorted), labels = names(betas_sorted), las=2)
     title(main=paste("Cluster", clusterID, "Lasso Coefficients"))
     abline(h=0, lty=2)
