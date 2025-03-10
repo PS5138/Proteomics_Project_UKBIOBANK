@@ -4,9 +4,9 @@ args <- commandArgs(trailingOnly = TRUE)
 final_dataset_dir <- args[1]
 output_dir <- args[2]
 
-renv::activate() # re-activate renv with sharp
-renv::restore() # reproduce environment (install same package versions)
-#if (!require("sharp")) install.packages("sharp", repos = "https://cran.rstudio.com/", dependencies=TRUE)
+#renv::activate() # re-activate renv with sharp
+#renv::restore() # reproduce environment (install same package versions)
+#if (!require("sharp")) install.packages("sharp", repos = "https://cran.rstudio.com/")#, dependencies=TRUE)
 
 setwd(output_dir)
 
@@ -110,9 +110,9 @@ for (clusterID in unique(test$cluster)) {
   sink(paste0("stable_proteins_cluster_", clusterID, ".txt"))
   print(paste("Proteins selected for cluster", clusterID))
   print(table(selprop >= hat_params[2]))
-  print()
+  print("")
   print(paste(protein_stable, collapse = ", "))
-  print()
+  print("")
   print(selprop_stable)
   sink(NULL)
   
@@ -151,4 +151,4 @@ for (clusterID in unique(test$cluster)) {
 
 }
 
-renv::deactivate()
+#renv::deactivate()

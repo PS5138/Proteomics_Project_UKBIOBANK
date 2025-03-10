@@ -1,4 +1,4 @@
-#PBS -l walltime=1:00:00
+#PBS -l walltime=5:00:00
 #PBS -l select=1:ncpus=1:mem=50gb
 #PBS -N proteins_lasso
 
@@ -20,7 +20,7 @@ source config/hpc_paths.sh
 
 # activate virtual environment
 module load anaconda3/personal
-source activate tdsgrp12
+source activate r413
 
 # define input file paths
 charac_clusters_dir="06-characterize_clusters"
