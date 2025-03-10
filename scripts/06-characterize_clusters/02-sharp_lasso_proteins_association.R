@@ -53,7 +53,8 @@ for (clusterID in unique(test$cluster)) {
     penalty.factor = rep(1, ncol(X_train)), # apply penalty to all columns
     family = "binomial", # binary logistic regression 
     n_cat = 3, # stable inclusion, unstable, stable exclusion
-    K = 100
+    pi_list = seq(0.5, 0.99, by = 0.01), # between 0.5 and 1 if n_cat = 3
+    K = 100, seed = 1,
   )
   t1 <- Sys.time()
   print(paste("Cluster", clusterID, "- Time taken for sharp stability selection:", t1 - t0))
