@@ -93,7 +93,9 @@ for (clusterID in unique(test$cluster)) {
   X_refit_cluster <- as.matrix(X_refit[,protein_stable])
   Y_refit_cluster <- as.numeric(ifelse(train_refit$cluster == 0, 1, 0))
   protein_assoc_cluster <- glm(Y_refit_cluster ~.,family=binomial(link = 'logit'), data = as.data.frame(cbind(X_refit_cluster, Y_refit_cluster)))
-  print(summary(protein_assoc_cluster))
+
+  # save model
+  save_stable_lasso_model(protein_assoc_cluster)
 
   # plot regression coefficients
   save_betas_sorted_plot(protein_assoc_cluster, clusterID, output_dir)
