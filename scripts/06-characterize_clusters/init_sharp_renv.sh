@@ -1,4 +1,4 @@
-#PBS -l walltime=1:00:00
+#PBS -l walltime=5:00:00
 #PBS -l select=1:ncpus=1:mem=5gb
 #PBS -N init_sharp_renv
 
@@ -22,10 +22,13 @@ source config/hpc_paths.sh
 module load anaconda3/personal
 source activate tdsgrp12
 
+conda install bioconda::r-mixomics --yes 
+conda install conda-forge::r-huge conda-forge::r-audio conda-forge::r-beepr conda-forge::r-rbibutils --yes
+
 # run script
 cd scripts/06-characterize_clusters
 
-Rscript init_lme4_renv.R $PWD
+Rscript init_sharp_renv.R $PWD
 
 # log completion time
 echo -e "\n=========="
