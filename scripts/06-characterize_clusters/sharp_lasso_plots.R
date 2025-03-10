@@ -76,8 +76,7 @@ save_stable_lasso_model <- function(model, clusterID, fig_dir) {
 
 save_betas_sorted_plot <- function(model, clusterID, fig_dir) {
   betas <- summary(model)$coefficients[-1, 1] # remove intercept, get est coeffs
-  print("TEST") 
-  print(betas)
+  
   if (length(betas) > 0) {
     beta_plot_filename <- file.path(fig_dir, paste0("betas_sorted_cluster_", clusterID, ".png"))
     betas_sort_idx <- sort(betas, decreasing = TRUE, index.return = TRUE)$ix  # Sorting in ascending order
