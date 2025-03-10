@@ -47,7 +47,10 @@ save_stable_proteins <- function(selprop, calibrated_params, clusterID, fig_dir)
   selprop_stable <- selprop[stable_mask]
 
   sink(file.path(fig_dir, paste0("stable_proteins_cluster_", clusterID, ".txt")))
-  print(paste("Proteins selected for cluster", clusterID))
+  print(paste("Non-zero selection proportion proteins for cluster", clusterID))
+  print(table(selprop != 0))
+  cat("\n")
+  print(paste("Stably selected proteins for cluster", clusterID))
   print(table(stable_mask))
   cat("\n")
   print(paste(names(selprop_stable), collapse = ", "))
