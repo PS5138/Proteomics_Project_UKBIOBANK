@@ -25,10 +25,14 @@ train_refit <- readRDS(file.path(final_dataset_dir, "train_refit.rds"))
 test <- readRDS(file.path(final_dataset_dir, "test.rds"))
 proteins <- readRDS(file.path(final_dataset_dir, "proteins_scaled_10years.rds"))
 
-### Analyse protein associations for each cluster using LASSO and sharp stability selection 
+print("Train_select subsample cluster proportions:")
 print(table(train_select$cluster))
+print("Train_refit subsample cluster proportions:")
 print(table(train_refit$cluster))
+print("Test subsample cluster proportions:")
 print(table(test$cluster))
+
+### Analyse protein associations for each cluster using LASSO and sharp stability selection 
 for (clusterID in unique(test$cluster)) {
   # Extract cluster labels from split dataset 
   # convert to binary outcome for 1-vs-all analysis
