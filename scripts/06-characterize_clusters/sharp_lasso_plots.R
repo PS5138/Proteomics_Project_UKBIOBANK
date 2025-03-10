@@ -62,7 +62,7 @@ save_stable_proteins <- function(selprop, calibrated_params, clusterID, fig_dir)
   sink(NULL)
 }
 
-save_stable_lasso_model <- function(model, clusterID, fig_dir) {
+save_stable_lasso_model <- function(model, confusion_matrix, clusterID, fig_dir) {
   saveRDS(model, paste0("stable_lasso_model_cluster_", clusterID, ".rds"))
 
   sink(file.path(fig_dir, paste0("model_summary_cluster_", clusterID, ".txt")))
@@ -71,12 +71,15 @@ save_stable_lasso_model <- function(model, clusterID, fig_dir) {
   cat("\n")
   print("Odds ratios and 95% CIs:")
   print(cbind(exp(coef(model)), exp(confint(model))))
+  cat("\n")
+  print("Test data confusion matrix:")
+  print(confusion_matrix)
   sink(NULL)
 }
 
 save_betas_sorted_plot <- function(model, clusterID, fig_dir) {
   betas <- summary(model)$coefficients[-1, 1] # remove intercept, get est coeffs
-  
+
   if (length(betas) > 0) {
     beta_plot_filename <- file.path(fig_dir, paste0("betas_sorted_cluster_", clusterID, ".png"))
     betas_sort_idx <- sort(betas, decreasing = TRUE, index.return = TRUE)$ix  # Sorting in ascending order

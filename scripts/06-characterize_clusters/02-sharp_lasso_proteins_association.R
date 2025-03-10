@@ -94,16 +94,15 @@ for (clusterID in unique(test$cluster)) {
   Y_refit_cluster <- as.numeric(ifelse(train_refit$cluster == 0, 1, 0))
   protein_assoc_cluster <- glm(Y_refit_cluster ~.,family=binomial(link = 'logit'), data = as.data.frame(cbind(X_refit_cluster, Y_refit_cluster)))
 
-  # save model
-  save_stable_lasso_model(protein_assoc_cluster, clusterID, output_dir)
 
   # plot regression coefficients
   save_betas_sorted_plot(protein_assoc_cluster, clusterID, output_dir)
 
   ### Evaluate predictive performance of model using test dataset
   predicted_test <- predict(protein_assoc_cluster, newdata = as.data.frame(X_test), type = "response")
-  print(confusionMatrix(data =as.factor(ifelse(predicted_test>0.5, 1, 0)), reference = Y_test))
+  conf_mat <- confusionMatrix(data =as.factor(ifelse(predicted_test>0.5, 1, 0)), reference = Y_test)
   
+  # save ROC curve
   roc_cluster <- roc(Y_test~predicted_test, auc = TRUE)
   save_roc_curve(
     roc_curve = roc_cluster, 
@@ -111,6 +110,9 @@ for (clusterID in unique(test$cluster)) {
     clusterID, 
     output_dir
   ) 
+
+  # save model
+  save_stable_lasso_model(protein_assoc_cluster, conf_mat, clusterID, output_dir)
 }
 
 print("DONE")
