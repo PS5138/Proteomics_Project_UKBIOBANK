@@ -43,11 +43,12 @@ save_selprop_plot <- function(selprop, calibrated_params, clusterID, fig_dir, to
 }
 
 save_stable_proteins <- function(selprop, calibrated_params, clusterID, fig_dir) {
-  selprop_stable <- selprop[selprop >= calibrated_params[2]]
+  stable_mask <- selprop >= calibrated_params[2]
+  selprop_stable <- selprop[stable_mask]
 
   sink(file.path(fig_dir, paste0("stable_proteins_cluster_", clusterID, ".txt")))
   print(paste("Proteins selected for cluster", clusterID))
-  print(table(selprop_stable))
+  print(table(stable_mask))
   cat("\n")
   print(paste(names(selprop_stable), collapse = ", "))
   cat("\n")
