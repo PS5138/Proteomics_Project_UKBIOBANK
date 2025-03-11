@@ -22,14 +22,9 @@ source config/hpc_paths.sh
 module load anaconda3/personal
 source activate tdsgrp12
 
-# define input file paths
-charac_clusters_dir="06-characterize_clusters"
-final_dataset_dir="$DATA_DIR/final_dataset"
-cluster_labels_path="$GROUP12_DIR/Results/umap_gmm_clusterlabels_1stbest.csv"
-
 # run script
-cd scripts/$charac_clusters_dir
-Rscript 01-splitting_50-30-20.R $final_dataset_dir $cluster_labels_path
+cd scripts/06-characterize_clusters
+Rscript 01-splitting_50-30-20.R $cluster_labels_path $split_dir
 
 source ../utils/mod_folder_permissions.sh
 

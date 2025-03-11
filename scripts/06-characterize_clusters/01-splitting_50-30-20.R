@@ -1,10 +1,10 @@
 rm(list=ls())
 
 args <- commandArgs(trailingOnly = TRUE)
-final_dataset_dir <- args[1]
-cluster_labels_path <- args[2]
+cluster_labels_path <- args[1]
+split_output_dir <- args[2]
 
-setwd(final_dataset_dir)
+setwd(split_output_dir)
 df <- read_csv(cluster_labels_path)
 
 # Cluster membership

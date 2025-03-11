@@ -2,7 +2,8 @@ rm(list=ls())
 
 args <- commandArgs(trailingOnly = TRUE)
 final_dataset_dir <- args[1]
-output_dir <- args[2]
+split_dir <- args[2]
+output_dir <- args[3]
 
 #renv::activate() # re-activate renv with sharp
 #renv::restore() # reproduce environment (install same package versions)
@@ -20,9 +21,9 @@ library(pROC)
 # train_select refers to the 50% of training data used to select importnat proteins; 
 # train_refit is the next 30% of training data used to finalise the model; 
 # test dataset is the 20% used to validate model
-train_select <- readRDS(file.path(final_dataset_dir, "train_select.rds"))
-train_refit <- readRDS(file.path(final_dataset_dir, "train_refit.rds"))
-test <- readRDS(file.path(final_dataset_dir, "test.rds"))
+train_select <- readRDS(file.path(split_dir, "train_select.rds"))
+train_refit <- readRDS(file.path(split_dir, "train_refit.rds"))
+test <- readRDS(file.path(split_dir, "test.rds"))
 proteins <- readRDS(file.path(final_dataset_dir, "proteins_scaled_10years.rds"))
 
 print("Train_select subsample cluster proportions:")
