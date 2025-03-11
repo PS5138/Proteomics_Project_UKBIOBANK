@@ -10,7 +10,12 @@ library(readr)
 df <- read_csv(cluster_labels_path)
 
 # Cluster membership
-df_new <- cbind(df$`Unnamed: 0`, df$Cluster)
+if ("ID" %in% colnames(df)) {
+  df_new <- cbind(df$ID, df$Cluster)
+} else {
+  df_new <- cbind(df$`Unnamed: 0`, df$Cluster)
+}
+
 df_new <- as.data.frame(df_new)
 colnames(df_new) <- c("ID", "cluster")
 dim(df_new) # 2016 by 2 (6 participants removed)
