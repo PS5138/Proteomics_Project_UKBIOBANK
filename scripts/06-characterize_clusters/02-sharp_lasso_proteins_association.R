@@ -5,6 +5,7 @@ final_dataset_dir <- args[1]
 split_dir <- args[2]
 output_dir <- args[3]
 
+# currently using sharp v1.4.6
 if (!require("sharp")) install.packages(c("sharp"), repos = "https://cran.rstudio.com/", dependencies=TRUE)
 
 source("sharp_lasso_plots.R")
