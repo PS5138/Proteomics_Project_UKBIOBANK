@@ -273,6 +273,7 @@ dependencies:
   - r-nnet=7.3_20=r44h2b5f3a1_0
   - r-norm=1.0_11.1=r44hc4980d5_1
   - r-numderiv=2016.8_1.1=r44hc72bb7e_6
+  - r-openmx=2.21.13=r44he59cc3e_0
   - r-openssl=2.2.2=r44he8289e2_0
   - r-openxlsx=4.2.8=r44h93ab643_0
   - r-parallelly=1.42.0=r44h2b5f3a1_0
@@ -313,6 +314,7 @@ dependencies:
   - r-rcpp=1.0.14=r44h93ab643_0
   - r-rcpparmadillo=14.2.2_1=r44hb79369c_0
   - r-rcppeigen=0.3.4.0.2=r44hb79369c_0
+  - r-rcppparallel=5.1.9=r44h93ab643_1
   - r-readr=2.1.5=r44h0d4f4ea_1
   - r-readxl=1.4.3=r44he58e087_1
   - r-recipes=1.1.0=r44hc72bb7e_1
@@ -326,6 +328,7 @@ dependencies:
   - r-rmarkdown=2.29=r44hc72bb7e_0
   - r-roxygen2=7.3.2=r44h0d4f4ea_1
   - r-rpart=4.1.24=r44h2b5f3a1_0
+  - r-rpf=1.0.14=r44h0d4f4ea_1
   - r-rprojroot=2.0.4=r44hc72bb7e_1
   - r-rsqlite=2.3.9=r44h93ab643_0
   - r-rstudioapi=0.17.1=r44hc72bb7e_0
@@ -345,6 +348,7 @@ dependencies:
   - r-sparsem=1.84_2=r44hc4980d5_0
   - r-sparsevctrs=0.2.0=r44h2b5f3a1_1
   - r-squarem=2021.1=r44hc72bb7e_3
+  - r-stanheaders=2.32.10=r44he59cc3e_1
   - r-stringi=1.8.4=r44h33cde33_3
   - r-stringr=1.5.1=r44h785f33e_1
   - r-survival=3.8_3=r44h2b5f3a1_0
