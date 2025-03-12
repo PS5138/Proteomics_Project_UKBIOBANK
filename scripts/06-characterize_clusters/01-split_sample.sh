@@ -1,5 +1,5 @@
 #PBS -l walltime=1:00:00
-#PBS -l select=1:ncpus=1:mem=50gb
+#PBS -l select=1:ncpus=1:mem=10gb
 #PBS -N split_sample
 
 # change directory to repo folder
