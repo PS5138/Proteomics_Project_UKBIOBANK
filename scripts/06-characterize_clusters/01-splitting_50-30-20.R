@@ -5,7 +5,8 @@ cluster_labels_path <- args[1]
 split_output_dir <- args[2]
 
 setwd(split_output_dir)
-library(readr)
+library(tidyverse)
+library(caret)
 
 df <- read_csv(cluster_labels_path)
 
@@ -22,8 +23,6 @@ dim(df_new) # 2016 by 2 (6 participants removed)
 
 # Stratified split 50/30/20, preserving cluster proportions across subsets
 set.seed(100)
-
-library(caret)
 
 train_select_idx <- createDataPartition(df_new$cluster, p = 0.5, list = FALSE)
 train_select <- df_new[train_select_idx, ]
