@@ -70,7 +70,19 @@ save_stable_lasso_model <- function(model, confusion_matrix, clusterID, fig_dir)
   print(summary(model))
   cat("\n")
   print("Odds ratios and 95% CIs:")
-  print(cbind(exp(coef(model)), exp(confint(model))))
+  odds_ratios <- tryCatch(exp(coef(model)), error = function(e) {
+    cat("Error getting ORs:", conditionMessage(e), "\n")
+    NA
+  })
+  conf_ints <- tryCatch(exp(confint(model)), error = function(e) {
+    cat("Error getting CIs:", conditionMessage(e), "\n")
+    NA
+  })
+  tryCatch(print(cbind(odds_ratios, conf_ints)), error = function(e) {
+    cat("Error combining OR and CIs:", conditionMessage(e), "\n")
+    print(odds_ratios)
+    print(conf_ints)
+  })
   cat("\n")
   print("Test data confusion matrix:")
   print(confusion_matrix)
