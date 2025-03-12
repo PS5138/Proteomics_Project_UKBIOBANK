@@ -9,6 +9,10 @@ declare -a cluster_results_list=(
     "umap_gmm_4clust_euclidean:$GROUP12_DIR/Results/umap_gmm_clusterlabels_1stbest.csv"
     # "umap_gmm_3clust_cosine:TODO"
     "som_ahc_4clust_grid17_rlen100:$GROUP12_DIR/Results/Clusters/SOM_AHC/som_gridsize_rlen_adjustments/som17x17_rlen100_ahc_cluster_assignments.csv"
+    "som_ahc_4clust_grid14_rlen500:$GROUP12_DIR/Results/Clusters/SOM_AHC/som_gridsize_rlen_adjustments/som14x14_rlen500_ahc_cluster_assignments.csv"
+    "som_ahc_4clust_grid15_rlen500:$GROUP12_DIR/Results/Clusters/SOM_AHC/som_gridsize_rlen_adjustments/som15x15_rlen500_ahc_cluster_assignments.csv"
+    "som_ahc_4clust_grid16_rlen500:$GROUP12_DIR/Results/Clusters/SOM_AHC/som_gridsize_rlen_adjustments/som16x16_rlen500_ahc_cluster_assignments.csv"
+    "som_ahc_4clust_grid17_rlen500:$GROUP12_DIR/Results/Clusters/SOM_AHC/som_gridsize_rlen_adjustments/som17x17_rlen500_ahc_cluster_assignments.csv"
 )
 
 SPLIT_DIR="$DATA_DIR/final_dataset/data_split"
