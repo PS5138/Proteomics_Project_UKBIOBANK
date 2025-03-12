@@ -5,9 +5,7 @@ final_dataset_dir <- args[1]
 split_dir <- args[2]
 output_dir <- args[3]
 
-#renv::activate() # re-activate renv with sharp
-#renv::restore() # reproduce environment (install same package versions)
-#if (!require("sharp")) install.packages("sharp", repos = "https://cran.rstudio.com/")#, dependencies=TRUE)
+if (!require("sharp")) install.packages(c("sharp"), repos = "https://cran.rstudio.com/", dependencies=TRUE)
 
 source("sharp_lasso_plots.R")
 setwd(output_dir)
@@ -117,4 +115,3 @@ for (clusterID in unique(test$cluster)) {
 }
 
 print("DONE")
-#renv::deactivate()
