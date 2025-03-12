@@ -20,7 +20,7 @@ source config/hpc_paths.sh
 
 # activate virtual environment
 module load anaconda3/personal
-source activate r413
+source activate tdsgrp12
 
 # define input file paths
 charac_clusters_dir="06-characterize_clusters"
