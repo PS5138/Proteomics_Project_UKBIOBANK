@@ -13,6 +13,8 @@ df <- read_csv(cluster_labels_path)
 # Cluster membership
 if ("ID" %in% colnames(df)) {
   df_new <- cbind(df$ID, df$Cluster)
+} else if ("index" %in% colnames(df)) {
+  df_new <- cbind(df$index, df$Cluster)
 } else {
   df_new <- cbind(df$`Unnamed: 0`, df$Cluster)
 }
