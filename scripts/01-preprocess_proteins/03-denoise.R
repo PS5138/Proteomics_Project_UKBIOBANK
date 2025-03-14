@@ -4,7 +4,7 @@ rm(list=ls())
 
 # Activate renv for lme4
 renv::activate() # re-activate renv with lme4
-renv::restore() # reproduce environment (install same package versions) from lo$
+renv::restore() # reproduce environment (install same package versions)
 
 library(lme4)
 library(dplyr)
