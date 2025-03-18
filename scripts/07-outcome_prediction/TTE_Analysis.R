@@ -1,15 +1,14 @@
 rm(list = ls())
+
 library(dplyr)
 library(ggplot2)
 library(survival)
 library(survminer)
+library(caret)
 
 # Load the necessary data
-ckd <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/ckd_status_10years.rds")
-proteins <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/proteins_scaled_10years.rds")
 #covariates <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/covars_10years.rds")#
 covariates <- read.csv("/rds/general/user/amr24/projects/hda_24-25/live/TDS/Group12/Test/train_data_complete.csv", row.names = "X")
-###cluster_assignments <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/train_select.rds")#read.csv("/rds/general/user/amr24/projects/hda_24-25/live/TDS/Group12/Results/umap_gmm_clusterlabels_1stbest.csv", row.names = "Unnamed..0")
 cluster_assignments <- read.csv("/rds/general/user/ps1124/projects/hda_24-25/live/TDS/Group12/Results/Clusters/UMAP_GMM/input_with_clusters_3.csv", row.names = "index")
 cluster_assignments <- data.frame(ID  = rownames(cluster_assignments), Cluster = cluster_assignments$Cluster)
 
@@ -144,10 +143,6 @@ test_data$death <- ifelse(is.na(test_data$esrd_date), 0, 1)
 #test_data$stime <- ifelse(is.na(test_data$stime), max(test_data$stime, na.rm = TRUE), test_data$stime)
 
 (concordance_result <- concordance(Surv(test_data$stime, test_data$death, type = "right") ~ predict(cluster_1_model, newdata = test_data, type = "risk"), data = test_data)[1]$"concordance")
-
-library(caret)
-library(survival)
-library(survminer)
 
 filtered_train <- covariates[, c("Cluster", "age_recruit", "sex", "creatinine_mg.dl")]
 
