@@ -1,5 +1,13 @@
 rm(list = ls())
 
+args <- commandArgs(trailingOnly = TRUE)
+final_dataset_dir <- args[1]
+split_dir <- args[2]
+output_dir <- args[3]
+imputed_covars_path <- args[4]
+
+setwd(output_dir)
+
 library(dplyr)
 library(ggplot2)
 library(survival)
@@ -7,26 +15,31 @@ library(survminer)
 library(caret)
 
 # Load the necessary data
-#covariates <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/covars_10years.rds")#
-covariates <- read.csv("/rds/general/user/amr24/projects/hda_24-25/live/TDS/Group12/Test/train_data_complete.csv", row.names = "X")
-cluster_assignments <- read.csv("/rds/general/user/ps1124/projects/hda_24-25/live/TDS/Group12/Results/Clusters/UMAP_GMM/input_with_clusters_3.csv", row.names = "index")
-cluster_assignments <- data.frame(ID  = rownames(cluster_assignments), Cluster = cluster_assignments$Cluster)
-
-covariates$Cluster <- cluster_assignments$Cluster[match(rownames(covariates), cluster_assignments$ID)]
+# TODO ?? imputed covars where
+covariates <- read.csv(imputed_covars_path, row.names = "X")
 covariates$esrd_date <- as.Date(covariates$esrd_date)
 covariates$ckd_date <- as.Date(covariates$ckd_date)
 covariates$death_date <- as.Date(covariates$death_date)
 
+train_clusters <- rbind(
+  readRDS(file.path(split_dir, "train_select.rds")),
+  readRDS(file.path(split_dir, "train_refit.rds"))
+)
+train_clusters$ID <- as.character(train_clusters$ID)
+rownames(train_clusters) <- train_clusters$ID
+
+train_df <- merge(train_clusters, covariates, by = 0)
+
 #covariates$stime <- covariates$death_date - covariates$ckd_date
 #covariates$death <- ifelse(is.na(covariates$death_date), 0, 1)
-covariates$stime <- covariates$esrd_date - covariates$ckd_date
-covariates$death <- ifelse(is.na(covariates$esrd_date), 0, 1)
+train_df$stime <- train_df$esrd_date - train_df$ckd_date
+train_df$death <- ifelse(is.na(train_df$esrd_date), 0, 1)
 
-filtered <- covariates[, c("Cluster", "age_recruit", "sex", "creatinine")]
-covariates$stime <- ifelse(is.na(covariates$stime), max(covariates$stime, na.rm = TRUE), covariates$stime)
+filtered <- train_df[, c("Cluster", "age_recruit", "sex", "creatinine")]
+train_df$stime <- ifelse(is.na(train_df$stime), max(train_df$stime, na.rm = TRUE), train_df$stime)
 #covariates$stime <- ifelse(is.na(covariates$stime), max(covariates$stime, na.rm = TRUE), covariates$stime)
 
-surv_object <- Surv(time = covariates$stime, event = covariates$death, type = "right")
+surv_object <- Surv(time = train_df$stime, event = train_df$death, type = "right")
 surv_fit <- survfit(surv_object ~ Cluster, data = filtered)
 ggsurvplot(surv_fit, data = filtered, pval = TRUE, conf.int = FALSE, 
            risk.table = TRUE,
@@ -46,12 +59,12 @@ ggsurvplot(surv_fit, data = filtered, pval = TRUE, conf.int = FALSE,
            title.hjust = 1)
 
 # Model 1: Just Clusters
-surv_object <- Surv(time = covariates$stime, event = covariates$death)
+surv_object <- Surv(time = train_df$stime, event = train_df$death)
 cluster_0_model <- coxph(surv_object ~ age_recruit + sex + creatinine, data = filtered)
 summary(cluster_0_model)
 
 # Model 2: Clusters + Demographics
-surv_object <- Surv(time = covariates$stime, event = covariates$death)
+surv_object <- Surv(time = train_df$stime, event = train_df$death)
 cluster_1_model <- coxph(surv_object ~ Cluster + age_recruit + sex + creatinine, data = filtered)
 summary(cluster_1_model)
 
@@ -61,20 +74,22 @@ anova(cluster_0_model, cluster_1_model, test = "LRT")
 plot(cox.zph(cluster_1_model, terms = TRUE))
 cox.zph(cluster_1_model)
 
+test_clusters <- readRDS(file.path(split_dir, "test.rds"))
+train_clusters$ID <- as.character(train_clusters$ID)
+rownames(train_clusters) <- train_clusters$ID
 
-test_data <- readRDS("/rds/general/user/amr24/projects/hda_24-25/live/TDS/Group12/Test/test_data_complete.rds")#, row.names = "X")
-test_data$Cluster <- cluster_assignments$Cluster[match(rownames(test_data), cluster_assignments$ID)]
+test_df <- merge(train_clusters, covariates, by = 0)
 
-test_data$death_date <- as.Date(test_data$death_date)
-test_data$esrd_date <- as.Date(test_data$esrd_date)
-test_data$ckd_date <- as.Date(test_data$ckd_date)
-#test_data$stime <- test_data$death_date - test_data$ckd_date
-test_data$stime <- test_data$esrd_date - test_data$ckd_date
-test_data$death <- ifelse(is.na(test_data$esrd_date), 0, 1)
-#test_data$death <- ifelse(is.na(test_data$death_date), 0, 1)
-test_data$stime <- ifelse(is.na(test_data$stime), max(test_data$stime, na.rm = TRUE), test_data$stime)
+test_df$death_date <- as.Date(test_df$death_date)
+test_df$esrd_date <- as.Date(test_df$esrd_date)
+test_df$ckd_date <- as.Date(test_df$ckd_date)
+#test_df$stime <- test_df$death_date - test_df$ckd_date
+test_df$stime <- test_df$esrd_date - test_df$ckd_date
+test_df$death <- ifelse(is.na(test_df$esrd_date), 0, 1)
+#test_df$death <- ifelse(is.na(test_df$death_date), 0, 1)
+test_df$stime <- ifelse(is.na(test_df$stime), max(test_df$stime, na.rm = TRUE), test_df$stime)
 
-(concordance_result <- concordance(Surv(test_data$stime, test_data$death) ~ predict(cluster_0_model, newdata = test_data, type = "risk"), data = test_data))
+(concordance_result <- concordance(Surv(test_df$stime, test_df$death) ~ predict(cluster_0_model, newdata = test_df, type = "risk"), data = test_df))
 
 
 ####
@@ -82,8 +97,8 @@ test_data$stime <- ifelse(is.na(test_data$stime), max(test_data$stime, na.rm = T
 
 
 # Convert serum creatinine from micromol/L to mg/dl and update column name
-colnames(covariates)[colnames(covariates) == "creatinine"] <- "creatinine_mg.dl"
-covariates$creatinine_mg.dl <- covariates$creatinine_mg.dl/88.42
+colnames(train_df)[colnames(train_df) == "creatinine"] <- "creatinine_mg.dl"
+train_df$creatinine_mg.dl <- train_df$creatinine_mg.dl/88.42
 
 # Calculcate eGFR using CKD-EPI 2021 equation, and add new column 'eGFR'
 calculate_eGFR <- function(creatinine_mg.dl, age_recruit, sex) {
@@ -105,66 +120,63 @@ calculate_eGFR <- function(creatinine_mg.dl, age_recruit, sex) {
   return(eGFR)
 }
 
-covariates <- covariates %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.dl, age_recruit, sex))
+train_df <- train_df %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.dl, age_recruit, sex))
 
-filtered <- covariates[, c("Cluster", "age_recruit", "sex", "eGFR")]
-covariates$stime <- ifelse(is.na(covariates$stime), max(covariates$stime, na.rm = TRUE), covariates$stime)
+filtered <- train_df[, c("Cluster", "age_recruit", "sex", "eGFR")]
+train_df$stime <- ifelse(is.na(train_df$stime), max(train_df$stime, na.rm = TRUE), train_df$stime)
 
 # Model 1: Just Clusters
-surv_object <- Surv(time = covariates$stime, event = covariates$death, type = "right")
+surv_object <- Surv(time = train_df$stime, event = train_df$death, type = "right")
 cluster_0_model <- coxph(surv_object ~ age_recruit + sex + eGFR, data = filtered)
 summary(cluster_0_model)
 
 # Model 2: Clusters + Demographics
-surv_object <- Surv(time = covariates$stime, event = covariates$death, type = "right")
+surv_object <- Surv(time = train_df$stime, event = train_df$death, type = "right")
 cluster_1_model <- coxph(surv_object ~ Cluster + age_recruit + sex + eGFR, data = filtered)
 summary(cluster_1_model)
 
 # Comparing Fits
 anova(cluster_0_model, cluster_1_model, test = "LRT")
 
-test_data <- readRDS("/rds/general/user/amr24/projects/hda_24-25/live/TDS/Group12/Test/test_data_complete.rds")#, row.names = "X")
-test_data$Cluster <- cluster_assignments$Cluster[match(rownames(test_data), cluster_assignments$ID)]
+colnames(test_df)[colnames(test_df) == "creatinine"] <- "creatinine_mg.dl"
+test_df$creatinine_mg.dl <- test_df$creatinine_mg.dl/88.42
+test_df <- test_df %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.dl, age_recruit, sex))
 
-colnames(test_data)[colnames(test_data) == "creatinine"] <- "creatinine_mg.dl"
-test_data$creatinine_mg.dl <- test_data$creatinine_mg.dl/88.42
-test_data <- test_data %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.dl, age_recruit, sex))
+filtered_test <- test_df[, c("Cluster", "age_recruit", "sex", "eGFR")]
 
-filtered_test <- test_data[, c("Cluster", "age_recruit", "sex", "eGFR")]
+test_df$death_date <- as.Date(test_df$death_date)
+test_df$esrd_date <- as.Date(test_df$esrd_date)
+test_df$ckd_date <- as.Date(test_df$ckd_date)
+#test_df$stime <- test_df$death_date - test_df$ckd_date
+test_df$stime <- test_df$esrd_date - test_df$ckd_date
+test_df$death <- ifelse(is.na(test_df$esrd_date), 0, 1)
+#test_df$death <- ifelse(is.na(test_df$death_date), 0, 1)
+#test_df$stime <- ifelse(is.na(test_df$stime), 3044, test_df$stime)
+#test_df$stime <- ifelse(is.na(test_df$stime), max(test_df$stime, na.rm = TRUE), test_df$stime)
 
-test_data$death_date <- as.Date(test_data$death_date)
-test_data$esrd_date <- as.Date(test_data$esrd_date)
-test_data$ckd_date <- as.Date(test_data$ckd_date)
-#test_data$stime <- test_data$death_date - test_data$ckd_date
-test_data$stime <- test_data$esrd_date - test_data$ckd_date
-test_data$death <- ifelse(is.na(test_data$esrd_date), 0, 1)
-#test_data$death <- ifelse(is.na(test_data$death_date), 0, 1)
-#test_data$stime <- ifelse(is.na(test_data$stime), 3044, test_data$stime)
-#test_data$stime <- ifelse(is.na(test_data$stime), max(test_data$stime, na.rm = TRUE), test_data$stime)
+(concordance_result <- concordance(Surv(test_df$stime, test_df$death, type = "right") ~ predict(cluster_1_model, newdata = test_df, type = "risk"), data = test_df)[1]$"concordance")
 
-(concordance_result <- concordance(Surv(test_data$stime, test_data$death, type = "right") ~ predict(cluster_1_model, newdata = test_data, type = "risk"), data = test_data)[1]$"concordance")
+filtered_train <- train_df[, c("Cluster", "age_recruit", "sex", "creatinine_mg.dl")]
 
-filtered_train <- covariates[, c("Cluster", "age_recruit", "sex", "creatinine_mg.dl")]
-
-covariates$death_date <- as.Date(covariates$death_date)
-covariates$esrd_date <- as.Date(covariates$esrd_date)
-covariates$ckd_date <- as.Date(covariates$ckd_date)
+train_df$death_date <- as.Date(train_df$death_date)
+train_df$esrd_date <- as.Date(train_df$esrd_date)
+train_df$ckd_date <- as.Date(train_df$ckd_date)
 
 # ESRD
-covariates$stime <- covariates$esrd_date - covariates$ckd_date
-covariates$death <- ifelse(is.na(covariates$esrd_date), 0, 1)
+train_df$stime <- train_df$esrd_date - train_df$ckd_date
+train_df$death <- ifelse(is.na(train_df$esrd_date), 0, 1)
 
 # Death
-covariates$stime <- covariates$death_date - covariates$ckd_date
-covariates$death <- ifelse(is.na(covariates$death_date), 0, 1)
+train_df$stime <- train_df$death_date - train_df$ckd_date
+train_df$death <- ifelse(is.na(train_df$death_date), 0, 1)
 
 model_data <- data.frame(
-  time = covariates$stime,
-  status = covariates$death,
-  age_recruit = covariates$age_recruit,
-  sex = covariates$sex,
-  eGFR = covariates$eGFR,
-  Cluster = covariates$Cluster
+  time = train_df$stime,
+  status = train_df$death,
+  age_recruit = train_df$age_recruit,
+  sex = train_df$sex,
+  eGFR = train_df$eGFR,
+  Cluster = train_df$Cluster
 )
 
 set.seed(123)
@@ -173,18 +185,18 @@ cv_folds <- createFolds(model_data$status, k = 10, list = TRUE, returnTrain = TR
 cindex_values <- sapply(cv_folds, function(train_index) {
   set.seed(123)
   train_data <- model_data[train_index, ]
-  test_data <- model_data[-train_index, ]
+  test_df <- model_data[-train_index, ]
   
   train_data$time <- as.numeric(train_data$time)
-  test_data$time <- as.numeric(test_data$time)
-  test_data$death <- as.numeric(test_data$status)
+  test_df$time <- as.numeric(test_df$time)
+  test_df$death <- as.numeric(test_df$status)
   
-  test_data$time <- ifelse(is.na(test_data$time), max(test_data$time, na.rm = TRUE), test_data$time)
+  test_df$time <- ifelse(is.na(test_df$time), max(test_df$time, na.rm = TRUE), test_df$time)
   
   # Fit the Cox model
   cox_model <- coxph(Surv(train_data$time, event = train_data$status) ~ age_recruit + sex + eGFR, data = train_data)
   
-  concordance_index <- concordance(Surv(test_data$time, event = test_data$status) ~ predict(cox_model, newdata = test_data, type = "risk"), data = test_data)[1]$"concordance"
+  concordance_index <- concordance(Surv(test_df$time, event = test_df$status) ~ predict(cox_model, newdata = test_df, type = "risk"), data = test_df)[1]$"concordance"
   return(concordance_index)
 })
 
