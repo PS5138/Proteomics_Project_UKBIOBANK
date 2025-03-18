@@ -6,6 +6,7 @@ split_dir <- args[2]
 output_dir <- args[3]
 imputed_covars_path <- args[4]
 
+source("calculate_eGFR.R")
 setwd(output_dir)
 
 library(dplyr)
@@ -99,27 +100,7 @@ test_df$stime <- ifelse(is.na(test_df$stime), max(test_df$stime, na.rm = TRUE), 
 # Convert serum creatinine from micromol/L to mg/dl and update column name
 colnames(train_df)[colnames(train_df) == "creatinine"] <- "creatinine_mg.dl"
 train_df$creatinine_mg.dl <- train_df$creatinine_mg.dl/88.42
-
-# Calculcate eGFR using CKD-EPI 2021 equation, and add new column 'eGFR'
-calculate_eGFR <- function(creatinine_mg.dl, age_recruit, sex) {
-  
-  # Set A and B values based on sex and creatinine level
-  if (sex == "Female") {
-    A <- 0.7
-    B <- ifelse(creatinine_mg.dl <= 0.7, -0.241, -1.2)
-    sex_multiplier <- 1.012
-  } else if (sex == "Male") {
-    A <- 0.9
-    B <- ifelse(creatinine_mg.dl <= 0.9, -0.302, -1.2)
-    sex_multiplier <- 1
-  } 
-  
-  # Calculate eGFR
-  eGFR <- 142 * ((creatinine_mg.dl / A) ^ B) * (0.9938 ^ age_recruit) * sex_multiplier
-  
-  return(eGFR)
-}
-
+# calculate eGFR
 train_df <- train_df %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.dl, age_recruit, sex))
 
 filtered <- train_df[, c("Cluster", "age_recruit", "sex", "eGFR")]
