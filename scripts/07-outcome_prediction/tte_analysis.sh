@@ -32,11 +32,11 @@ mkdir -p $rscript_output_dir
 
 # run script
 final_dataset_dir="$DATA_DIR/final_dataset"
-split_dir="$final_dataset_dir/umap_gmm_3clust_cosine"
-imputed_covars_path="$GROUP12_DIR/Test/train_data_complete.csv"
+split_dir="$final_dataset_dir/data_split/umap_gmm_3clust_cosine"
+imputed_covars_path="$final_dataset_dir/covars_imputed.rds⁠"
 
 cd scripts/$outcome_pred_dir
-Rscript TTE_Analysis.R $final_dataset_dir $split_dir $rscript_output_dir
+Rscript TTE_Analysis.R $imputed_covars_path $split_dir $rscript_output_dir
 
 source ../utils/mod_folder_permissions.sh
 
