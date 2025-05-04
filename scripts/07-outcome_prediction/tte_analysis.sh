@@ -24,7 +24,7 @@ source activate tdsgrp12
 
 # define input file paths
 outcome_pred_dir="07-outcome_prediction"
-rscript_output_dir="$OUTPUT_DIR/$outcome_pred_dir"
+rscript_output_dir="$OUTPUT_DIR/$outcome_pred_dir" 
 
 # clean output directory 
 rm -rf $rscript_output_dir
@@ -32,8 +32,8 @@ mkdir -p $rscript_output_dir
 
 # run script
 final_dataset_dir="$DATA_DIR/final_dataset"
+imputed_covars_path="$final_dataset_dir/covars_imputed.rds"
 split_dir="$final_dataset_dir/data_split/umap_gmm_3clust_cosine"
-imputed_covars_path="$final_dataset_dir/covars_imputed.rds⁠"
 
 cd scripts/$outcome_pred_dir
 Rscript TTE_Analysis.R $imputed_covars_path $split_dir $rscript_output_dir

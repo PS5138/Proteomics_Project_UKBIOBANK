@@ -15,6 +15,9 @@ library(survival)
 library(survminer)
 library(caret)
 
+# use binary cluster membership to cluster 1 (orange)
+USE_BINARY_CLUSTER <- TRUE
+
 ### Load the imputed covariates data
 covariates <- readRDS(imputed_covars_path)
 
@@ -47,9 +50,12 @@ rownames(test_clusters) <- test_clusters$ID
 test_df <- cbind(test_clusters, covariates[test_clusters$ID,])
 
 get_surv_cols <- function(df, start_date, end_date, censored_date) {
+  censored_date <- as.Date(censored_date, format = "%Y-%m-%d")
+  
   df$event <- ifelse(!is.na(df[[end_date]]), 1, 0)
   df$stime <- as.Date(ifelse(!is.na(df[[end_date]]), df[[end_date]], censored_date)) - df[[start_date]]
   
+  print(paste(">>", start_date, "to", end_date))
   print(paste("censored_date:", censored_date))
   print(paste("end_date max:", max(df[[end_date]], na.rm = TRUE)))
   print(paste("stime max:", max(df$stime)))
@@ -59,27 +65,39 @@ get_surv_cols <- function(df, start_date, end_date, censored_date) {
   return(df)
 }
 
-cluster_km_curves <- function(data, filename_prefix) {
-  surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ cluster, data = data) 
+cluster_km_curves <- function(data, start_date, end_date, censored_date, res_dir, cluster_bin=USE_BINARY_CLUSTER) {
+  if (!dir.exists(res_dir)) dir.create(res_dir, recursive = TRUE)
+  
+  data <- get_surv_cols(data, start_date, end_date, censored_date)
+
+  if (cluster_bin){
+    surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ cluster_bin, data = data) 
+    colours <- c('#60594d', '#ff7f0e')
+    labels <- c("Blue + Green", "Orange")
+    filename <- paste0(end_date, "_", start_date, "_km_curves_binary.pdf")
+  } else {
+    surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ cluster, data = data) 
+    colours <- c('#1f77b4', '#ff7f0e', '#2ca02c')
+    labels <- c("Blue", "Orange", "Green")
+    filename <- paste0(end_date, "_", start_date, "_km_curves_cluster.pdf")
+  }
   p <- ggsurvplot(surv_fit, data = data, pval = TRUE, conf.int = FALSE,
             risk.table = TRUE,
             ggtheme = theme_light(),
-            #facet.by = "cluster",
-            palette = c("#F05E24", "#1CA2F0", "#FFA400"), # TODO set to same colour as cluster plot
-            title = "Survival Curves by Cluster",
-            xlab = "Time (days)",
+            palette = colours,
+            title = paste("Time to", end_date, "by Cluster"),
+            xlab = paste("Time (days) since", start_date),
             ylab = "Survival Probability",
             legend.title = " ",
-            legend.labs = c("Cluster 0", "Cluster 1", "Cluster 2"),
+            legend.labs = labels,
             title.position = "top",
             title.hjust = 1)
-  ggexport(filename = paste0(filename_prefix, "km_curves.pdf"), plot = p, device = "pdf")
+  ggexport(filename = file.path(res_dir, filename), plot = p, device = "pdf")
 }
 
-save_cox_model <- function(model, filename_prefix, model_name, num_plots) {
-  filename <- paste0(filename_prefix, model_name)
-  sink(paste0(filename, ".txt"))
-  cat(paste("Cox regression", filename_prefix, model_name))
+save_cox_model <- function(model, res_dir, model_name, num_plots) {
+  sink(file.path(res_dir, paste0(model_name, ".txt")))
+  cat(paste("Cox regression", model_name))
   cat("\n\n========\n")
   # training concordance
   conc <- concordance(model)
@@ -110,7 +128,7 @@ save_cox_model <- function(model, filename_prefix, model_name, num_plots) {
   sink(NULL)
 
   # schoenfeld plots
-  png(paste0(filename, "_scaled_schoenfeld_residuals.png"), width = 1000, height = 400)
+  png(file.path(res_dir, paste0(model_name, "_scaled_schoenfeld_residuals.png")), width = 1000, height = 400)
   par(oma = c(1, 1, 5, 1), mfrow=c(1, num_plots), pty="s")
   plot(cox.zph(model, terms = TRUE))
   mtext(paste("Scaled Schoenfeld Residual plots for", model_name), side = 3, line = 1, outer = TRUE, cex = 2)
@@ -148,23 +166,29 @@ evaluate_test_preds <- function(model, test_surv, test_data, cols) {
 
 }
 
-compare_cox_reg <- function(train_data, test_data, start_date, end_date, censored_date, covars_list, filename_prefix) {
+compare_cox_reg <- function(train_data, test_data, start_date, end_date, censored_date, covars_list, res_dir, cluster_bin=USE_BINARY_CLUSTER) {
+  if (!dir.exists(res_dir)) dir.create(res_dir, recursive = TRUE)
+  
   train_data <- get_surv_cols(train_data, start_date, end_date, censored_date)
   test_data <- get_surv_cols(test_data, start_date, end_date, censored_date)
   
-  cluster_km_curves(train_data, paste0(end_date, "_"))
+  # cluster_km_curves(train_data, paste0(end_date, "_"))
 
   # Model 0: demographic covariates
   train_surv <- Surv(time = train_data$stime, event = train_data$event, type = "right")
   model_0 <- coxph(train_surv ~ ., data = train_data[,covars_list])
-  save_cox_model(model_0, filename_prefix, "model_0", length(covars_list))
+  save_cox_model(model_0, res_dir, "model_0", length(covars_list))
 
   # Model 1: demographic covariates + clusters
-  model_1 <- coxph(train_surv ~ ., data = train_data[,c(covars_list, "cluster")])
-  save_cox_model(model_1, filename_prefix, "model_1", length(covars_list)+1)
+  if (cluster_bin) {
+    model_1 <- coxph(train_surv ~ ., data = train_data[,c(covars_list, "cluster_bin")])
+  } else {
+    model_1 <- coxph(train_surv ~ ., data = train_data[,c(covars_list, "cluster")])
+  }
+  save_cox_model(model_1, res_dir, "model_1", length(covars_list)+1)
 
   # Comparing Fits
-  sink(paste0(filename_prefix, "test_comparison.txt"))
+  sink(file.path(res_dir, "test_comparison.txt"))
   cat("Likelihood ratio test:\n")
   print(anova(model_0, model_1, test = "LRT"))
   cat("\n\n========\n")
@@ -173,7 +197,12 @@ compare_cox_reg <- function(train_data, test_data, start_date, end_date, censore
   test_surv <- Surv(time = test_data$stime, event = test_data$event, type = "right")
 
   concordance_model_0 <- evaluate_test_preds(model_0, test_surv, test_data, covars_list)
-  concordance_model_1 <- evaluate_test_preds(model_1, test_surv, test_data, c(covars_list, "cluster"))
+  if (cluster_bin) {
+    test_data$cluster_bin <- as.factor(ifelse(test_data$cluster == 1, 1, 0))
+    concordance_model_1 <- evaluate_test_preds(model_1, test_surv, test_data, c(covars_list, "cluster_bin"))
+  } else {
+    concordance_model_1 <- evaluate_test_preds(model_1, test_surv, test_data, c(covars_list, "cluster"))
+  }
 
   cat("Concordance model 0:\n") 
   print(concordance_model_0)
@@ -184,39 +213,183 @@ compare_cox_reg <- function(train_data, test_data, start_date, end_date, censore
   sink(NULL)
 }
 
+# transform variables for PH assumptions
+train_df$cluster_bin <- as.factor(ifelse(train_df$cluster == 1, 1, 0))
+test_df$cluster_bin <- as.factor(ifelse(test_df$cluster == 1, 1, 0))
+
+train_df$log_creatinine <- log10(train_df$creatinine_mg.dl)
+test_df$log_creatinine <- log10(test_df$creatinine_mg.dl)
+
+train_df$log_cystatin_C <- log10(train_df$cystatin_C)
+test_df$log_cystatin_C <- log10(test_df$cystatin_C)
+
+train_df$age_bin <- cut(train_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
+test_df$age_bin <- cut(test_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
+print("Training: age_bin distribution")
+print(table(train_df$age_bin))
+print("Testing: age_bin distribution")
+print(table(test_df$age_bin))
+
+# time from diagnosis to ESRD date
+cluster_km_curves(
+  rbind(train_df, test_df), 
+  start_date = "ckd_date", 
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
+  res_dir = "TTE_esrd",
+  cluster_bin=TRUE
+)
+cluster_km_curves(
+  rbind(train_df, test_df), 
+  start_date = "ckd_date", 
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
+  res_dir = "TTE_esrd",
+  cluster_bin=FALSE
+)
+
 # model 0 with creatinine
 compare_cox_reg(
   train_df, test_df,
   start_date = "ckd_date", 
   end_date = "esrd_date", 
-  censored_date = as.Date(HES_CENSORING_DATE, format = "%Y-%m-%d"), 
-  covars_list = c("age_recruit", "sex", "creatinine_mg.dl"), 
-  filename_prefix = "esrd_creatinine_"
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "creatinine_mg.dl"), 
+  res_dir = "TTE_esrd/creatinine"
 )
+# model 0 with log10(creatinine)
 compare_cox_reg(
   train_df, test_df,
   start_date = "ckd_date", 
-  end_date = "death_date",
-  censored_date = as.Date(HES_CENSORING_DATE, format = "%Y-%m-%d"), 
-  covars_list = c("age_recruit", "sex", "creatinine_mg.dl"), 
-  filename_prefix = "death_creatinine_"
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "log_creatinine"), 
+  res_dir = "TTE_esrd/log10creatinine"
 )
-
 # model 0 with eGFR
 compare_cox_reg(
   train_df, test_df,
   start_date = "ckd_date", 
   end_date = "esrd_date", 
-  censored_date = as.Date(HES_CENSORING_DATE, format = "%Y-%m-%d"), 
-  covars_list = c("age_recruit", "sex", "eGFR"), 
-  filename_prefix = "esrd_eGFR_"
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "eGFR"), 
+  res_dir = "TTE_esrd/eGFR"
+)
+
+# models with raw recruitment age
+compare_cox_reg(
+  train_df, test_df,
+  start_date = "ckd_date", 
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_recruit", "sex", "creatinine_mg.dl"), 
+  res_dir = "TTE_esrd/creatinine/age_recruit"
 )
 compare_cox_reg(
   train_df, test_df,
   start_date = "ckd_date", 
-  end_date = "death_date",
-  censored_date = as.Date(HES_CENSORING_DATE, format = "%Y-%m-%d"), 
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_recruit", "sex", "log_creatinine"), 
+  res_dir = "TTE_esrd/log10creatinine/age_recruit"
+)
+compare_cox_reg(
+  train_df, test_df,
+  start_date = "ckd_date", 
+  end_date = "esrd_date", 
+  censored_date = HES_CENSORING_DATE, 
   covars_list = c("age_recruit", "sex", "eGFR"), 
-  filename_prefix = "death_eGFR_"
+  res_dir = "TTE_esrd/eGFR/age_recruit"
 )
 
+
+# time from diagnosis to death 
+cluster_km_curves(
+  rbind(train_df, test_df), 
+  start_date = "ckd_date", 
+  end_date = "death_date", 
+  censored_date = HES_CENSORING_DATE, 
+  res_dir = "TTE_death",
+  cluster_bin=TRUE
+)
+cluster_km_curves(
+  rbind(train_df, test_df), 
+  start_date = "ckd_date", 
+  end_date = "death_date", 
+  censored_date = HES_CENSORING_DATE, 
+  res_dir = "TTE_death",
+  cluster_bin=FALSE
+)
+# model 0 with log10(creatinine)
+compare_cox_reg(
+  train_df, test_df,
+  start_date = "ckd_date", 
+  end_date = "death_date",
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "log_creatinine"), 
+  res_dir = "TTE_death/log10creatinine"
+)
+
+# log10(creatinine) + cystatin_C
+compare_cox_reg(
+  train_df, test_df,
+  start_date = "ckd_date", 
+  end_date = "death_date",
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "log_creatinine", "cystatin_C"), 
+  res_dir = "TTE_death/log10creat_cystatinC"
+)
+
+# log10(creatinine) + log10(cystatin_C)
+compare_cox_reg(
+  train_df, test_df,
+  start_date = "ckd_date", 
+  end_date = "death_date",
+  censored_date = HES_CENSORING_DATE, 
+  covars_list = c("age_bin", "sex", "log_creatinine", "log_cystatin_C"), 
+  res_dir = "TTE_death/log10creat_log10cys"
+)
+
+
+
+
+
+
+
+
+
+
+
+
+##########
+
+# data <- get_surv_cols(train_df, "ckd_date", "death_date", HES_CENSORING_DATE)
+# data$age_bin <- cut(data$age_recruit, breaks = c(45, 50, 55, 60, 65), right = FALSE)
+# data$eGFR_bin <- cut(data$eGFR, breaks = quantile(data$eGFR, probs = seq(0, 0.99, 0.2)), right = FALSE)
+# data$creat_bin <- cut(data$creatinine_mg.dl, breaks = quantile(data$creatinine_mg.dl, probs = seq(0, 0.99, 0.1)), right = FALSE)
+# data$log_creat_bin <- cut(log(data$creatinine_mg.dl), breaks = quantile(log(data$creatinine_mg.dl), probs = seq(0, 0.99, 0.1)), right = FALSE)
+# 
+# surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ log_creat_bin, data = data) 
+# p <- ggsurvplot(surv_fit, data = data, pval = TRUE, conf.int = FALSE,
+#                 risk.table = TRUE,
+#                 ggtheme = theme_light(),
+#                 #facet.by = "cluster",
+#                 # palette = c("#F05E24", "#1CA2F0", "#FFA400"), # TODO set to same colour as cluster plot
+#                 title = "KM Survival Curves - Death",
+#                 xlab = "Time (days) since CKD diagnosis",
+#                 ylab = "Survival Probability",
+#                 # legend.title = " ",
+#                 # legend.labs = c("Cluster 0", "Cluster 1", "Cluster 2"),
+#                 title.position = "top",
+#                 title.hjust = 1)
+# ggexport(filename = "test.pdf", plot = p, device = "pdf")
+# 
+# 
+# 
+# 
+# # death_egfr - egfr, maybe age
+# # esrd - all pass but plots curly, underreporting bc small number of events?
+# 
+# library(ggplot2)
+# g <- ggplot(data, aes(x = log(creatinine_mg.dl), fill = as.factor(event))) + geom_histogram()
+# ggexport(filename = "ggplot.png", plot = g, device = "png")
