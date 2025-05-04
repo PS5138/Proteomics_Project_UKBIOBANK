@@ -11,6 +11,7 @@ setwd(output_dir)
 
 library(dplyr)
 library(ggplot2)
+library(patchwork)
 library(survival)
 library(survminer)
 library(caret)
@@ -65,11 +66,11 @@ get_surv_cols <- function(df, start_date, end_date, censored_date) {
   return(df)
 }
 
-cluster_km_curves <- function(data, start_date, end_date, censored_date, res_dir, cluster_bin=USE_BINARY_CLUSTER) {
+cluster_km_curves <- function(data, start_date, end_date, censored_date, label, res_dir, cluster_bin=USE_BINARY_CLUSTER) {
   if (!dir.exists(res_dir)) dir.create(res_dir, recursive = TRUE)
   
   data <- get_surv_cols(data, start_date, end_date, censored_date)
-
+  
   if (cluster_bin){
     surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ cluster_bin, data = data) 
     colours <- c('#60594d', '#ff7f0e')
@@ -82,17 +83,19 @@ cluster_km_curves <- function(data, start_date, end_date, censored_date, res_dir
     filename <- paste0(end_date, "_", start_date, "_km_curves_cluster.pdf")
   }
   p <- ggsurvplot(surv_fit, data = data, pval = TRUE, conf.int = FALSE,
-            risk.table = TRUE,
-            ggtheme = theme_light(),
-            palette = colours,
-            title = paste("Time to", end_date, "by Cluster"),
-            xlab = paste("Time (days) since", start_date),
-            ylab = "Survival Probability",
-            legend.title = " ",
-            legend.labs = labels,
-            title.position = "top",
-            title.hjust = 1)
+                  risk.table = TRUE,
+                  ggtheme = theme_light(),
+                  palette = colours,
+                  # title = paste("Time to", label, "by Cluster"),
+                  xlab = paste("Time (days) since CKD diagnosis"),
+                  ylab = paste(label, "survival probability"),
+                  legend = "none",
+                  legend.title = " ",
+                  legend.labs = labels,
+                  title.position = "top",
+                  title.hjust = 1)
   ggexport(filename = file.path(res_dir, filename), plot = p, device = "pdf")
+  return(p)
 }
 
 save_cox_model <- function(model, res_dir, model_name, num_plots) {
@@ -199,23 +202,31 @@ test_df$log_creatinine <- log10(test_df$creatinine_mg.dl)
 train_df$age_bin <- cut(train_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
 test_df$age_bin <- cut(test_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
 
-# time from diagnosis to ESRD date
-cluster_km_curves(
+# plot KM curves
+### time from diagnosis to ESRD date
+km_esrd <- cluster_km_curves(
   rbind(train_df, test_df), 
   start_date = "ckd_date", 
   end_date = "esrd_date", 
   censored_date = HES_CENSORING_DATE, 
-  res_dir = "TTE_esrd",
-  cluster_bin=TRUE
-)
-cluster_km_curves(
-  rbind(train_df, test_df), 
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
+  label = "ESRD diagnosis",
   res_dir = "TTE_esrd",
   cluster_bin=FALSE
 )
+### time from diagnosis to death 
+km_death <- cluster_km_curves(
+  rbind(train_df, test_df), 
+  start_date = "ckd_date", 
+  end_date = "death_date", 
+  censored_date = DEATH_CENSORING_DATE, 
+  label = "Mortality",
+  res_dir = "TTE_death",
+  cluster_bin=FALSE
+)
+### combined plot 
+merged_plot <- ((km_esrd$plot | km_death$plot) / (km_esrd$table | km_death$table)) + plot_layout(widths = c(6, 6), heights = c(6, 1.5), axes="collect", axis_titles="collect") + plot_annotation(tag_levels = 'A')
+ggsave(filename = "km_merged.png", plot = merged_plot, device = "png", width = 12, height = 7.5)
+
 # model 0 with log10(creatinine)
 compare_cox_reg(
   train_df, test_df,
@@ -227,28 +238,12 @@ compare_cox_reg(
 )
 
 # time from diagnosis to death 
-cluster_km_curves(
-  rbind(train_df, test_df), 
-  start_date = "ckd_date", 
-  end_date = "death_date", 
-  censored_date = HES_CENSORING_DATE, 
-  res_dir = "TTE_death",
-  cluster_bin=TRUE
-)
-cluster_km_curves(
-  rbind(train_df, test_df), 
-  start_date = "ckd_date", 
-  end_date = "death_date", 
-  censored_date = HES_CENSORING_DATE, 
-  res_dir = "TTE_death",
-  cluster_bin=FALSE
-)
 # model 0 with log10(creatinine)
 compare_cox_reg(
   train_df, test_df,
   start_date = "ckd_date", 
   end_date = "death_date",
-  censored_date = HES_CENSORING_DATE, 
+  censored_date = DEATH_CENSORING_DATE, 
   covars_list = c("age_bin", "sex", "log_creatinine"), 
   res_dir = "TTE_death/log10creatinine"
 )
