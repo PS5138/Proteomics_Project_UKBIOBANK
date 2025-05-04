@@ -34,7 +34,7 @@ covariates <- covariates %>% mutate(eGFR = mapply(calculate_eGFR, creatinine_mg.
 
 ### Create dataframe for training
 train_clusters <- rbind(
-  readRDS(file.path(split_dir, "train_select.rds")), # TODO check 
+  readRDS(file.path(split_dir, "train_select.rds")),
   readRDS(file.path(split_dir, "train_refit.rds"))
 )
 train_clusters$ID <- as.character(train_clusters$ID)
@@ -101,7 +101,7 @@ save_cox_model <- function(model, res_dir, model_name, num_plots) {
   cat("\n\n========\n")
   # training concordance
   conc <- concordance(model)
-  print(conc) # TODO
+  print(conc) 
   cat("\n\n========\n")
   # save model summary - HRs
   print(summary(model))
@@ -136,34 +136,9 @@ save_cox_model <- function(model, res_dir, model_name, num_plots) {
 }
 
 evaluate_test_preds <- function(model, test_surv, test_data, cols) {
+  # TODO bootstrap test and repeat 
   conc <- concordance(test_surv ~ predict(model, newdata = test_data[,cols], type = "risk"), data = test_data[,cols])
   return(conc)
-  
-  # TODO bootstrap test and repeat 
-
-  # set.seed(123)
-  # cv_folds <- createFolds(model_data$status, k = 10, list = TRUE, returnTrain = TRUE)
-
-  # cindex_values <- sapply(cv_folds, function(train_index) {
-  #   set.seed(123)
-  #   train_data <- model_data[train_index, ]
-  #   test_df <- model_data[-train_index, ]
-    
-  #   train_data$time <- as.numeric(train_data$time)
-  #   test_df$time <- as.numeric(test_df$time)
-  #   test_df$death <- as.numeric(test_df$status)
-    
-  #   test_df$time <- ifelse(is.na(test_df$time), max(test_df$time, na.rm = TRUE), test_df$time)
-    
-  #   # Fit the Cox model
-  #   cox_model <- coxph(Surv(train_data$time, event = train_data$status) ~ age_recruit + sex + eGFR, data = train_data)
-    
-  #   concordance_index <- concordance(Surv(test_df$time, event = test_df$status) ~ predict(cox_model, newdata = test_df, type = "risk"), data = test_df)[1]$"concordance"
-  #   return(concordance_index)
-  # })
-
-  # mean(cindex_values)
-
 }
 
 compare_cox_reg <- function(train_data, test_data, start_date, end_date, censored_date, covars_list, res_dir, cluster_bin=USE_BINARY_CLUSTER) {
@@ -214,21 +189,15 @@ compare_cox_reg <- function(train_data, test_data, start_date, end_date, censore
 }
 
 # transform variables for PH assumptions
+### binary cluster membership
 train_df$cluster_bin <- as.factor(ifelse(train_df$cluster == 1, 1, 0))
 test_df$cluster_bin <- as.factor(ifelse(test_df$cluster == 1, 1, 0))
-
+### log transform blood creatinine
 train_df$log_creatinine <- log10(train_df$creatinine_mg.dl)
 test_df$log_creatinine <- log10(test_df$creatinine_mg.dl)
-
-train_df$log_cystatin_C <- log10(train_df$cystatin_C)
-test_df$log_cystatin_C <- log10(test_df$cystatin_C)
-
+### 5-year age bands
 train_df$age_bin <- cut(train_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
 test_df$age_bin <- cut(test_df$age_recruit, breaks = c(40, 45, 50, 55, 60, 65, 70), right = FALSE)
-print("Training: age_bin distribution")
-print(table(train_df$age_bin))
-print("Testing: age_bin distribution")
-print(table(test_df$age_bin))
 
 # time from diagnosis to ESRD date
 cluster_km_curves(
@@ -247,16 +216,6 @@ cluster_km_curves(
   res_dir = "TTE_esrd",
   cluster_bin=FALSE
 )
-
-# model 0 with creatinine
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_bin", "sex", "creatinine_mg.dl"), 
-  res_dir = "TTE_esrd/creatinine"
-)
 # model 0 with log10(creatinine)
 compare_cox_reg(
   train_df, test_df,
@@ -266,42 +225,6 @@ compare_cox_reg(
   covars_list = c("age_bin", "sex", "log_creatinine"), 
   res_dir = "TTE_esrd/log10creatinine"
 )
-# model 0 with eGFR
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_bin", "sex", "eGFR"), 
-  res_dir = "TTE_esrd/eGFR"
-)
-
-# models with raw recruitment age
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_recruit", "sex", "creatinine_mg.dl"), 
-  res_dir = "TTE_esrd/creatinine/age_recruit"
-)
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_recruit", "sex", "log_creatinine"), 
-  res_dir = "TTE_esrd/log10creatinine/age_recruit"
-)
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "esrd_date", 
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_recruit", "sex", "eGFR"), 
-  res_dir = "TTE_esrd/eGFR/age_recruit"
-)
-
 
 # time from diagnosis to death 
 cluster_km_curves(
@@ -329,67 +252,3 @@ compare_cox_reg(
   covars_list = c("age_bin", "sex", "log_creatinine"), 
   res_dir = "TTE_death/log10creatinine"
 )
-
-# log10(creatinine) + cystatin_C
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "death_date",
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_bin", "sex", "log_creatinine", "cystatin_C"), 
-  res_dir = "TTE_death/log10creat_cystatinC"
-)
-
-# log10(creatinine) + log10(cystatin_C)
-compare_cox_reg(
-  train_df, test_df,
-  start_date = "ckd_date", 
-  end_date = "death_date",
-  censored_date = HES_CENSORING_DATE, 
-  covars_list = c("age_bin", "sex", "log_creatinine", "log_cystatin_C"), 
-  res_dir = "TTE_death/log10creat_log10cys"
-)
-
-
-
-
-
-
-
-
-
-
-
-
-##########
-
-# data <- get_surv_cols(train_df, "ckd_date", "death_date", HES_CENSORING_DATE)
-# data$age_bin <- cut(data$age_recruit, breaks = c(45, 50, 55, 60, 65), right = FALSE)
-# data$eGFR_bin <- cut(data$eGFR, breaks = quantile(data$eGFR, probs = seq(0, 0.99, 0.2)), right = FALSE)
-# data$creat_bin <- cut(data$creatinine_mg.dl, breaks = quantile(data$creatinine_mg.dl, probs = seq(0, 0.99, 0.1)), right = FALSE)
-# data$log_creat_bin <- cut(log(data$creatinine_mg.dl), breaks = quantile(log(data$creatinine_mg.dl), probs = seq(0, 0.99, 0.1)), right = FALSE)
-# 
-# surv_fit <- survfit(Surv(time = data$stime, event = data$event, type = "right") ~ log_creat_bin, data = data) 
-# p <- ggsurvplot(surv_fit, data = data, pval = TRUE, conf.int = FALSE,
-#                 risk.table = TRUE,
-#                 ggtheme = theme_light(),
-#                 #facet.by = "cluster",
-#                 # palette = c("#F05E24", "#1CA2F0", "#FFA400"), # TODO set to same colour as cluster plot
-#                 title = "KM Survival Curves - Death",
-#                 xlab = "Time (days) since CKD diagnosis",
-#                 ylab = "Survival Probability",
-#                 # legend.title = " ",
-#                 # legend.labs = c("Cluster 0", "Cluster 1", "Cluster 2"),
-#                 title.position = "top",
-#                 title.hjust = 1)
-# ggexport(filename = "test.pdf", plot = p, device = "pdf")
-# 
-# 
-# 
-# 
-# # death_egfr - egfr, maybe age
-# # esrd - all pass but plots curly, underreporting bc small number of events?
-# 
-# library(ggplot2)
-# g <- ggplot(data, aes(x = log(creatinine_mg.dl), fill = as.factor(event))) + geom_histogram()
-# ggexport(filename = "ggplot.png", plot = g, device = "png")
