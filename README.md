@@ -1,61 +1,74 @@
-# TDS 2024-2025 Group 12
-Project 2 (Endotypes)
+# Proteomics-Based Clustering for Endotype Discovery in Chronic Kidney Disease: Insights from the UK Biobank
 
-- [TDS 2024-2025 Group 12](#tds-2024-2025-group-12)
-  - [Version control with `git`](#version-control-with-git)
-    - [Setting up the git repository on the HPC](#setting-up-the-git-repository-on-the-hpc)
-    - [Making changes to the repository / common git commands](#making-changes-to-the-repository--common-git-commands)
+TDS 2024-2025 Project 2 (Endotypes)
+
+Group 12
+
+- [Proteomics-Based Clustering for Endotype Discovery in Chronic Kidney Disease: Insights from the UK Biobank](#proteomics-based-clustering-for-endotype-discovery-in-chronic-kidney-disease-insights-from-the-uk-biobank)
+  - [Scripts](#scripts)
   - [Dependency management with `conda`](#dependency-management-with-conda)
-    - [Setting up a new conda environment](#setting-up-a-new-conda-environment)
+    - [Replicating our conda environment](#replicating-our-conda-environment)
     - [Activating conda environment `tdsgrp12`](#activating-conda-environment-tdsgrp12)
     - [Installing new packages](#installing-new-packages)
     - [Updating environment with new configuration](#updating-environment-with-new-configuration)
+  - [Version control with `git`](#version-control-with-git)
+    - [Setting up the git repository on the HPC](#setting-up-the-git-repository-on-the-hpc)
+    - [Making changes to the repository / common git commands](#making-changes-to-the-repository--common-git-commands)
   - [Submitting jobs](#submitting-jobs)
 
-
-## Version control with `git`
-### Setting up the git repository on the HPC
-Create a `clone`/copy of this repository in your home folder (`~`) on the HPC. 
-1. Connect to the HPC
-	```
-	ssh HPC_USERNAME@login.hpc.ic.ac.uk
-	```
-2. Add github credentials
-   1. On the HPC, set up a new SSH key following instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
-    - Generating a new SSH key (steps 1-3)
-    - Adding your SSH key to the ssh-agent (steps 1-3)
-   2. On the github website, add this SSH key to your account following instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) 
-    - Adding a new SSH key to your account (steps 1-8)
-3. Make a copy of the git repository
-   -  Copy the SSH URL for the repository 
-   -  `git clone REPO_SSH_URL`
-   -  this should create a folder `translational-data-science-2024-2025-Group12` with the contents of this repository
-4. Add your email and username to git config so that this will show in your future changes to the repository
-	```
-	git config --global user.name "YOUR_GITHUB_USERNAME"
-	git config --global user.email "YOUR_GITHUB_EMAIL"
-	```
-	- `git config --list` should show your name and email
-
-### Making changes to the repository / common git commands
-This is a good reference: [Git commands and glossary](https://www.atlassian.com/git/glossary#commands). In most cases, you would run the following commands in sequence (though you might skip/repeat some of these) after you have made changes. 
-- `git status` for information about current folder status (branch, unstaged changes)
-- `git checkout BRANCH_NAME` to switch branches
-- sync changes from remote
-  - `git fetch` to "refresh"/get the latest status of the remote
-  - `git pull` to update your folder with the latest changes made on the remote
-- sync changes from local
-  - `git add FILENAME` to "stage" a file (add changes to the next commit)
-  - `git commit -m "COMMIT MESSAGE HERE"` package "staged changes" as a meaningful unit of updates to the branch, and provide a descriptive message
-  - `git push origin` to "upload" your commits to the remote
-
+## Scripts
+Scripts used for analysis can be found in `scripts/`. 
+1. `01-preprocess_proteins`: Preprocessing scripts for protein data from UKBB, originally from `/rds/general/project/hda_24-25/live/TDS/Proteins/Scripts/`
+2. `02-outcome_definition`: Scripts for defining and extracting cases from UKBB, originally from `/rds/general/project/hda_24-25/live/TDS/secret_user/outcome_definition`
+3. `03-extraction_and_recoding`: Scripts extracting and recoding other/confounding variables from UKBB
+   - 01 to 03 were originally from `/rds/general/project/hda_24-25/live/TDS/secret_user/extraction_and_recoding`
+   - `04-comorbidities.sh`: extracts year of diagnosis for comorbidities, from ICD10 codes in the HES registries and self-reported data
+   - `05-aggregate_variables.sh`: is our custom script for aggregating variables 
+     - recover and manually recode data lost during recoding with `03-recode_extracted.sh`
+     - aggregate fields where participants provided multiple responses/measurements (original script `aggregate_arrays.sh` did not work for us)
+4. `04-finalise_dataset`: prepare final dataset for analysis and partition data 
+   - `01-ckd_status.sh`: define CKD status (identify prevalent/incident/eligible participants) 
+   - `02-subset_data.sh`: identify final sample as per inclusion criteria and save to separate file
+     - `⁠last_update.txt` - log dataset version ("Last updated: 2025-03-02_18:50:51")
+     - ⁠`sample_eids_10years.rds` - eids of participants in the final sample (2022 people)
+     - `proteins_scaled_10years.rds` - proteins data has been scaled for our final sample
+     - ⁠`scaling_params.rds` - parameters used to scale the proteomics data (mean and sd), which should be used to scale any new proteomics data in future applications of our models
+     - ⁠`comorbidities_10years.rds`: comorbidity data for our final sample
+     - ⁠`covars_10years.rds` 
+       - demographic/lifestyle data 
+       - time to event data 
+         - event dates: recr_date, ckd_date, death_date, esrd_date
+         - flags indicating if N18 was a primary/secondary cause of death: death_ckd_pri, death_ckd_sec, death_ckd_any
+5. `05-clustering`: apply UMAP for dimensionality reduction, then GMM
+   - best params identified by gridsearch
+   - final number of clusters = 3
+6. `06-characterize_clusters`: models to identify associations with cluster membership (one-vs-all approach)
+   - `01-split_sample.sh`: divide data into 50-30-20 subsets, ensuring proportion of cluster members in each subset
+     - 50% variable selection (stability-enhanced LASSO)
+     - 30% refit (logistic regression)
+     - alternatively, combine 50% + 30% = 80% for train (RF models, cox models)
+     - 20% test (all models)
+   - `02-proteins_profile`: protein associations
+     - `02_1-proteins_random_forest.sh`: Random Forest models
+     - `02_2-proteins_lasso.sh`: stability-enhanced LASSO models (old results, removed from final analysis)
+   - `03-covariates_profile`: phenotype associations
+     - `03_1-preprocess_covars_domains.R`: preprocess phenotypes (compute additional variables, rename/recode variables, summarize with table 1 etc)
+     - `03_2` to `03_4`: RF models
+     - `03_4` - `03_7`: stability-enhanced LASSO logistic regression models
+7. `07-outcome_prediction`: cox models evaluating predictive value of clusters with respect to time-to-ESRD-diagnosis and time-to-death (all-cause mortality)
+   - `TTE_analysis.sh`: main script
+   - `censored_dates.R`: censoring dates for HES and death registries
+8. `utils/` folder contains helpful scripts
+   - `rcs_cluster_scripts`: scripts from https://github.com/ImperialCollegeLondon/rcs_cluster_scripts, see [README](./utils/rcs_cluster_scripts/README.md) for details
+   - `mod_folder_permissions.sh`: run at the end of each job script to ensure all members have access to outputs 
 
 ## Dependency management with `conda`
 The dependencies for this project are stored in the conda environment configuration file [`tdsgrp12_env.yml`](./config/tdsgrp12_env.yml). This enables the creation of a consistent set of packages/libraries and avoid conflicts between versions. 
+
 You can read more about managing conda environments [here](https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#).
 
-### Setting up a new conda environment
-To create a new conda environment `tdsgrp12` with R v4.4.2, 
+### Replicating our conda environment
+To recreate our conda environment `tdsgrp12` with R v4.4.2, 
 ```
 module load anaconda3/personal 
 conda env create -n tdsgrp12 --file config/tdsgrp12_env.yml
@@ -97,6 +110,42 @@ Whenever changes are made to `tdsgrp12_env.yml` (e.g. someone installed a new pa
 ```
 conda env update --file tdsgrp12_env.yml --prune
 ```
+
+## Version control with `git`
+### Setting up the git repository on the HPC
+Create a `clone`/copy of this repository in your home folder (`~`) on the HPC. 
+1. Connect to the HPC
+	```
+	ssh HPC_USERNAME@login.hpc.ic.ac.uk
+	```
+2. Add github credentials
+   1. On the HPC, set up a new SSH key following instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
+    - Generating a new SSH key (steps 1-3)
+    - Adding your SSH key to the ssh-agent (steps 1-3)
+   2. On the github website, add this SSH key to your account following instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) 
+    - Adding a new SSH key to your account (steps 1-8)
+3. Make a copy of the git repository
+   -  Copy the SSH URL for the repository 
+   -  `git clone REPO_SSH_URL`
+   -  this should create a folder `translational-data-science-2024-2025-Group12` with the contents of this repository
+4. Add your email and username to git config so that this will show in your future changes to the repository
+	```
+	git config --global user.name "YOUR_GITHUB_USERNAME"
+	git config --global user.email "YOUR_GITHUB_EMAIL"
+	```
+	- `git config --list` should show your name and email
+
+### Making changes to the repository / common git commands
+This is a good reference: [Git commands and glossary](https://www.atlassian.com/git/glossary#commands). In most cases, you would run the following commands in sequence (though you might skip/repeat some of these) after you have made changes. 
+- `git status` for information about current folder status (branch, unstaged changes)
+- `git checkout BRANCH_NAME` to switch branches
+- sync changes from remote
+  - `git fetch` to "refresh"/get the latest status of the remote
+  - `git pull` to update your folder with the latest changes made on the remote
+- sync changes from local
+  - `git add FILENAME` to "stage" a file (add changes to the next commit)
+  - `git commit -m "COMMIT MESSAGE HERE"` package "staged changes" as a meaningful unit of updates to the branch, and provide a descriptive message
+  - `git push origin` to "upload" your commits to the remote
 
 
 ## Submitting jobs
