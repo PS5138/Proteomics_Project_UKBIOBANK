@@ -26,6 +26,7 @@ source activate tdsgrp12
 charac_clusters_dir="06-characterize_clusters"
 
 # clean output directory 
+lasso_output_dir="$OUTPUT_DIR/06-characterize_clusters/umap_gmm_3clust_cosine/proteins_lasso"
 rm -rf $lasso_output_dir
 mkdir -p $lasso_output_dir
 
@@ -33,7 +34,7 @@ mkdir -p $lasso_output_dir
 final_dataset_dir="$DATA_DIR/final_dataset"
 
 cd scripts/$charac_clusters_dir/02-proteins_profile
-Rscript 02_1-sharp_lasso_proteins_association.R $final_dataset_dir $split_dir $lasso_output_dir
+Rscript 02_2-sharp_lasso_proteins_association.R $final_dataset_dir $split_dir $lasso_output_dir
 
 source ../utils/mod_folder_permissions.sh
 
