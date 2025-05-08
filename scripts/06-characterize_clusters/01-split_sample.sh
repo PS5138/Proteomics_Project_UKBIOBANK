@@ -23,6 +23,8 @@ module load anaconda3/personal
 source activate tdsgrp12
 
 # run script
+cluster_labels_path="$GROUP12_DIR/Results/Clusters/UMAP_GMM/input_with_clusters_3.csv"
+split_dir="umap_gmm_3clust_cosine"
 cd scripts/06-characterize_clusters
 Rscript 01-splitting_50-30-20.R $cluster_labels_path $split_dir
 

@@ -32,8 +32,8 @@ mkdir -p $lasso_output_dir
 # run script
 final_dataset_dir="$DATA_DIR/final_dataset"
 
-cd scripts/$charac_clusters_dir
-Rscript 02-sharp_lasso_proteins_association.R $final_dataset_dir $split_dir $lasso_output_dir
+cd scripts/$charac_clusters_dir/02-proteins_profile
+Rscript 02_1-sharp_lasso_proteins_association.R $final_dataset_dir $split_dir $lasso_output_dir
 
 source ../utils/mod_folder_permissions.sh
 
