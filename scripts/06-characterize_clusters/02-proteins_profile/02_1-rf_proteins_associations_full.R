@@ -1,8 +1,13 @@
 rm(list = ls())
 
+args <- commandArgs(trailingOnly = TRUE)
+final_dataset_dir <- args[1]
+split_dir <- args[2]
+output_dir <- args[3]
+
 # ---------------------------------------------------------
 # Set working directory
-setwd("/rds/general/user/jc7524/home/TDSII")
+setwd(output_dir)
 # ---------------------------------------------------------
 
 # Load required packages
@@ -22,10 +27,10 @@ library(tidyverse)
 
 
 # Load scaled proteins, training and test datasets
-train_select  <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/data_split/umap_gmm_3clust_cosine/train_select.rds")
-train_refit  <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/data_split/umap_gmm_3clust_cosine/train_refit.rds")
-test       <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/data_split/umap_gmm_3clust_cosine/test.rds")
-proteins   <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/final_dataset/proteins_scaled_10years.rds")
+train_select  <- readRDS(file.path(split_dir, "train_select.rds"))
+train_refit  <- readRDS(file.path(split_dir, "train_refit.rds"))
+test       <- readRDS(file.path(split_dir, "test.rds"))
+proteins   <- readRDS(file.path(final_dataset_dir, "proteins_scaled_10years.rds"))
 
 # Combine train_select and train_refit and ensure protein names are character
 train <- rbind(train_select, train_refit)
@@ -66,7 +71,7 @@ for (clust_id in sort(unique(test$cluster))) {
   
   # Save default RF model
   saveRDS(rf_default,
-          file = paste0("/rds/general/user/jc7524/home/TDSII/default_rf_cluster_", clust_id, ".rds"))
+          file = paste0("default_rf_cluster_", clust_id, ".rds"))
 
 }
 
@@ -127,7 +132,7 @@ results <- lapply(sort(unique(train$cluster)), tuned_cluster)
 optimal_params_list <- setNames( lapply(results, `[[`, " optimal_params"),
   paste0("Cluster_", sapply(results, `[[`, "cluster"))
 )
-saveRDS(optimal_params_list, "/rds/general/user/jc7524/home/TDSII/optimal_hyperparameters.rds")
+saveRDS(optimal_params_list, "optimal_hyperparameters.rds")
 
 # Print summary of optimal hyperparameter values per cluster
 for (r in results) {
@@ -271,9 +276,9 @@ ggsave("rf_importance_combined_panel.png", plot = final_panel, width = 16, heigh
 
 # Load trained RF models
 rf_models <- list(
-  "Cluster 0" = readRDS("/rds/general/user/jc7524/home/TDSII/rf_tuned_cluster_0.rds"),
-  "Cluster 1" = readRDS("/rds/general/user/jc7524/home/TDSII/rf_tuned_cluster_1.rds"),
-  "Cluster 2" = readRDS("/rds/general/user/jc7524/home/TDSII/rf_tuned_cluster_2.rds")
+  "Cluster 0" = readRDS("rf_tuned_cluster_0.rds"),
+  "Cluster 1" = readRDS("rf_tuned_cluster_1.rds"),
+  "Cluster 2" = readRDS("rf_tuned_cluster_2.rds")
 )
 
 # Define thresholds computed using Youden's J
@@ -402,13 +407,13 @@ dev.off()
 ############ Plot circular barplot for top 20 proteins per cluster and group by Olink functional panels ############
 
 # Load importance rankings
-top_rf_files <- list.files("/rds/general/user/jc7524/home/TDSII/", pattern = "top_rf_proteins_cluster_.*\\.rds", full.names = TRUE)
+top_rf_files <- list.files(output_dir, pattern = "top_rf_proteins_cluster_.*\\.rds", full.names = TRUE)
 top_rf_list <- lapply(top_rf_files, readRDS)
 names(top_rf_list) <- c("Cluster 0", "Cluster 1", "Cluster 2")
 top_rf_df <- bind_rows(top_rf_list, .id = "Cluster")
 
 # Load Olink functional panel annotations
-panel_annotations <- readRDS("/rds/general/project/hda_24-25/live/TDS/Group12/Data/Panel_annotation.rds")
+panel_annotations <- readRDS(file.path(final_dataset_dir, "../Panel_annotation.rds"))
 annotation_df <- data.frame(Protein = names(panel_annotations), FunctionalGroup = panel_annotations)
 
 # Normalise and join annotations
