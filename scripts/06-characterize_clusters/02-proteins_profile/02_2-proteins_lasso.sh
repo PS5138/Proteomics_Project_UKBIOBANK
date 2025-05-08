@@ -23,16 +23,18 @@ module load anaconda3/personal
 source activate tdsgrp12
 
 # define input file paths
+res_name="umap_gmm_3clust_cosine"
+final_dataset_dir="$DATA_DIR/final_dataset"
+split_dir="$final_dataset_dir/data_split/$res_name"
 charac_clusters_dir="06-characterize_clusters"
+res_output_dir="$OUTPUT_DIR/$charac_clusters_dir/$res_name"
+lasso_output_dir="$res_output_dir/proteins_lasso"
 
 # clean output directory 
-lasso_output_dir="$OUTPUT_DIR/06-characterize_clusters/umap_gmm_3clust_cosine/proteins_lasso"
 rm -rf $lasso_output_dir
 mkdir -p $lasso_output_dir
 
 # run script
-final_dataset_dir="$DATA_DIR/final_dataset"
-
 cd scripts/$charac_clusters_dir/02-proteins_profile
 Rscript 02_2-sharp_lasso_proteins_association.R $final_dataset_dir $split_dir $lasso_output_dir
 
